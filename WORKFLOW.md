@@ -16,7 +16,7 @@ Vague-v2 has labels and `role="alert"` errors, but no `aria-invalid` or `aria-de
 Vague-v2 calls `console.log` on name, email and message, which puts personal data in server logs. Precise-v2 logs nothing and marks delivery as a visible stub. Neither sets `maxLength` or has spam protection.
 
 ## Review effort and time
-The harness measured vague-v2 at 90 seconds and precise-v2 at 264 seconds. The agents guessed 5 and 10-15 minutes, so I trust the measured numbers. Lint and build passed on both, so vague-v2's gaps (PII log, unlinked errors, no tests) only show up by reading it. Precise-v2 was a longer read, but its tests answered most review questions. I did not time the fixes vague-v2 needs, so I cannot claim precise is faster end-to-end. It was about 3x slower to generate and closed gaps I would otherwise fix by hand.
+The harness measured vague-v2 at 90 seconds and precise-v2 at 264 seconds. The agents' own guesses were far higher, so I use measured numbers. Lint and build passed on both, so vague-v2's gaps (PII log, unlinked errors, no tests) only show up by reading it. Precise-v2 was a longer read, but its tests answered most review questions. I did not time the fixes vague-v2 needs, so I cannot claim precise is faster end-to-end. It was about 3x slower to generate and closed gaps I would otherwise fix by hand.
 
 ## AI mistakes caught
 1. Precise-v2's `sed` deleted the Vitest `plugins` line and all tests still passed. Lint caught the unused import. Tests cannot see their own config.
