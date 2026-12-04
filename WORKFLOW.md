@@ -4,7 +4,7 @@
 
 - `experiment/contact-form-vague-v2`: the whole prompt was "add a contact form to this site".
 - `experiment/contact-form-precise-v2`: explore-plan-code steps, file location, validation limits, accessibility requirements, example inputs, and a required verification step (write tests, run lint, `tsc` and build, break one rule on purpose).
-- `experiment/contact-form-vague` and `experiment/contact-form-precise` are my earlier same-session attempts. They contaminated each other, so I kept them but did not use them for the comparison.
+- I first built both rounds myself in one session. They contaminated each other (and my "vague" one was a strawman I wrote to look weak), so I deleted those branches and redid both as fresh runs.
 
 ## Correctness
 Both validate on the server, trim input and keep typed values after an error. Vague-v2 is 98 lines in 3 files with 0 tests. Precise-v2 is 471 lines with 29 tests that cover the stated boundaries (name "A"/"Al", message 9/10 characters, email "a@b"/"a@b.co"). Its component tests mock `./actions`, so I also POSTed to the real Server Action with a script (not committed): 8 of 8 checks passed, including empty submit, boundaries, whitespace-only and values kept.
@@ -20,7 +20,7 @@ The harness measured vague-v2 at 90 seconds and precise-v2 at 264 seconds. The a
 
 ## AI mistakes caught
 1. Precise-v2's `sed` deleted the Vitest `plugins` line and all tests still passed. Lint caught the unused import. Tests cannot see their own config.
-2. In my first branch, a constant exported from a `"use server"` file crashed `next build` while 23 tests passed.
+2. In my first attempt (since deleted), a constant exported from a `"use server"` file crashed `next build` while 23 tests passed.
 3. I wrongly wrote that the validator was shared by the form and the action. Only the action calls it.
 4. Both precise runs hit the same peer clash (vitest 5 needs `@types/node` 22+), and `tsc` fails on a fresh checkout until `next build` generates types.
 
