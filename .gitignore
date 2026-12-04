@@ -6,3 +6,7 @@ build/
 *.log
 .DS_Store
 .vscode/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
