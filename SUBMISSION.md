@@ -1,0 +1,53 @@
+# Submission: EkoTrstika
+
+Repo: https://github.com/Ennyzny/my-capstone-project
+Live preview URL: **TODO: paste the Vercel URL after the first deploy**
+
+## Task 1: app built with AI as an assistant
+
+EkoTrstika is a Next.js (App Router) + TypeScript + Tailwind site. So far: a contact form with server-side validation and 29 tests, a routed scaffold, and a health-check page.
+
+### Prompts used
+- Contact form, vague round: "add a contact form to this site".
+- Contact form, precise round: explore-plan-code steps, file location, validation limits, accessibility requirements, example inputs and a verification step. Comparison in [WORKFLOW.md](WORKFLOW.md). TODO: paste the full precise prompt text here.
+- Scaffold round: "Build the scaffold: routes, root layout, navigation, placeholder pages for every screen, Tailwind design tokens, a health-check page that renders fetched data, env var structure, Vercel-ready. Read the bundled Next docs first. Verify with lint, tsc, build, test."
+
+### How AI assisted
+- Generated the contact form, validator and tests, and the scaffold (layout, nav, pages, health check).
+- Read `node_modules/next/dist/docs` before using Next APIs, which is how it found that `cacheComponents` requires data fetching inside `<Suspense>`.
+- Ran the verification gate (lint, tsc, build, tests) and a headless-Chrome screenshot.
+
+### Manual improvements and corrections
+From the contact-form work (details in WORKFLOW.md): a `sed` that silently deleted the Vitest `plugins` line (lint caught it), a constant exported from a `"use server"` file that crashed `next build` while tests passed, a wrong claim about a shared validator, and a `console.log` of user input in the vague version.
+
+From the scaffold round: removed the create-next-app boilerplate home page, fixed the title template so Contact is not titled "Contact | EkoTrstika | EkoTrstika", removed the hard-coded `Arial` body font that overrode Geist, added `.env*.local` and `.vercel` to `.gitignore`, and made the health URL validator reject non-http(s) values (with tests).
+
+## Task 2: deploy-first scaffold
+
+| Screen | Route | Status |
+| --- | --- | --- |
+| Home | `/` | placeholder |
+| Products | `/products` | placeholder |
+| About | `/about` | placeholder |
+| Contact | `/contact` | working form (delivery is a stub, see TODO in the action) |
+| Health check | `/health` | fetches live data on the server, streamed via Suspense |
+
+The screen list is my assumption, since the spec is not in the repo. Edit `src/components/nav-links.ts` and add a route folder if the spec has more screens.
+
+- Server Components by default. The only Client Components are `NavLinks` (active link) and `ContactForm`.
+- Design tokens are in `src/app/globals.css` (`bg-surface`, `text-ink`, `bg-brand`, ...), with dark mode.
+- Env vars: see `.env.example`. Real values go in `.env.local` (git-ignored) and in Vercel Project Settings. No secrets are committed.
+
+### Vercel setup (needs your account)
+1. vercel.com > Add New > Project > import `Ennyzny/my-capstone-project`. Framework preset: Next.js. No build settings to change.
+2. Add `HEALTH_CHECK_URL` under Environment Variables (optional, it has a default).
+3. Production branch is `main`. Every other branch and PR gets its own preview URL on each push.
+4. Paste the URL at the top of this file.
+
+### Evaluation checklist
+- [x] `npm run lint`, `npx tsc --noEmit`, `npm run build`, `npm test` all pass locally (49 tests).
+- [x] Every screen routed (`/`, `/products`, `/about`, `/contact`, `/health` return 200 on `next start`).
+- [x] `/health` renders data fetched at request time.
+- [x] No secrets in the repo (`.env*` ignored, `.env.example` has placeholders only).
+- [ ] Preview URL loads on Vercel: not done, needs your login.
+- [ ] Responsive at 375px and 1280px: 1280 checked by screenshot. The layout stacks on small screens, but my headless Chrome would not go below about 500px wide, so 375 is not confirmed. Check it in DevTools.

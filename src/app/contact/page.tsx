@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ContactForm } from "./ContactForm";
 
 export const metadata: Metadata = {
-  title: "Contact | EkoTrstika",
+  title: "Contact",
   description: "Send a message to EkoTrstika.",
 };
 
