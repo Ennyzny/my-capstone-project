@@ -74,6 +74,8 @@ export async function POST(req: Request) {
   return createUIMessageStreamResponse({
     stream: toUIMessageStream({
       stream: result.stream,
+      // The model's reasoning text is never shown, so it is not sent either.
+      sendReasoning: false,
       // Never forward provider error text (it can contain request details).
       // The cause goes to the server log only, in a redacted one-line form.
       onError: (error) => {
