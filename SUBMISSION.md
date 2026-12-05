@@ -51,3 +51,14 @@ The screen list is my assumption, since the spec is not in the repo. Edit `src/c
 - [x] No secrets in the repo (`.env*` ignored, `.env.example` has placeholders only).
 - [x] Preview URL loads on Vercel (all 5 routes return 200, /health shows fetched data). Needed two fixes: Deployment Protection disabled and Framework Preset changed from Other to Next.js.
 - [ ] Responsive at 375px and 1280px: 1280 checked by screenshot. The layout stacks on small screens, but my headless Chrome would not go below about 500px wide, so 375 is not confirmed. Check it in DevTools.
+
+## Screenshots (live preview)
+Taken from the Vercel preview with headless Chrome. The 375px shots load the page in a 375px-wide iframe, because headless Chrome will not go below about 500px otherwise. No horizontal overflow at 375px.
+
+| Page | 375px | 1280px |
+| --- | --- | --- |
+| Home | [home-375](docs/screenshots/home-375.png) | [home-1280](docs/screenshots/home-1280.png) |
+| Products | [products-375](docs/screenshots/products-375.png) | [products-1280](docs/screenshots/products-1280.png) |
+| About | [about-375](docs/screenshots/about-375.png) | [about-1280](docs/screenshots/about-1280.png) |
+| Contact | [contact-375](docs/screenshots/contact-375.png) | [contact-1280](docs/screenshots/contact-1280.png) |
+| Health | [health-375](docs/screenshots/health-375.png) (still shows "Checking...", the capture did not wait for the streamed data) | [health-1280](docs/screenshots/health-1280.png) (shows fetched data) |
