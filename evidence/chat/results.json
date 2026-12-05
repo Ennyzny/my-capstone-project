@@ -22,7 +22,7 @@
       "criterion": "stream",
       "name": "partial reply visible while still generating",
       "ok": true,
-      "detail": "5 chars at 1558 ms, Stop still shown"
+      "detail": "5 chars at 1533 ms, Stop still shown"
     },
     {
       "criterion": "stream",
@@ -58,7 +58,7 @@
       "criterion": "stop",
       "name": "upstream request was cancelled (not left running)",
       "ok": true,
-      "detail": "upstream connection closed 3 ms after click; it had sent 6/14 tokens"
+      "detail": "upstream connection closed 4 ms after click; it had sent 6/14 tokens"
     },
     {
       "criterion": "stop",
@@ -160,13 +160,13 @@
       "criterion": "phone",
       "name": "while streaming at the bottom, view follows new text",
       "ok": true,
-      "detail": "scrollTop 183 -> 303, gap to bottom 0/0px"
+      "detail": "scrollTop 217 -> 303, gap to bottom 0/0px"
     },
     {
       "criterion": "phone",
       "name": "scrolling up mid-stream releases the pin (no snap back)",
       "ok": true,
-      "detail": "still streaming: true; scrollTop 29 -> 29 over 1.2 s while text grew 386 -> 600 chars"
+      "detail": "still streaming: true; scrollTop 29 -> 29 over 1.2 s while text grew 393 -> 600 chars"
     },
     {
       "criterion": "phone",
@@ -225,40 +225,40 @@
   ],
   "upstream": [
     {
-      "startedAt": 1796441404512,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444084227,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 14,
       "total": 14,
       "closedEarly": false,
-      "closedAt": 1796441406903,
+      "closedAt": 1796444086600,
       "completed": true,
       "authorization": "<secret, matched>"
     },
     {
-      "startedAt": 1796441406995,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444086681,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user",
         "assistant",
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 6,
       "total": 14,
       "closedEarly": true,
-      "closedAt": 1796441408695,
+      "closedAt": 1796444088410,
       "completed": false,
       "authorization": "<secret, matched>"
     },
     {
-      "startedAt": 1796441409962,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444089682,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user",
         "assistant",
@@ -267,49 +267,49 @@
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 14,
       "total": 14,
       "closedEarly": false,
-      "closedAt": 1796441412355,
+      "closedAt": 1796444092061,
       "completed": true,
       "authorization": "<secret, matched>"
     },
     {
-      "startedAt": 1796441412459,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444092165,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 14,
       "total": 14,
       "closedEarly": false,
-      "closedAt": 1796441414843,
+      "closedAt": 1796444094562,
       "completed": true,
       "authorization": "<secret, matched>"
     },
     {
-      "startedAt": 1796441414889,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444094620,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user",
         "assistant",
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 14,
       "total": 14,
       "closedEarly": false,
-      "closedAt": 1796441417280,
+      "closedAt": 1796444096995,
       "completed": true,
       "authorization": "<secret, matched>"
     },
     {
-      "startedAt": 1796441417356,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444097038,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user",
         "assistant",
@@ -318,191 +318,191 @@
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 16,
       "total": 16,
       "closedEarly": false,
-      "closedAt": 1796441419918,
+      "closedAt": 1796444099604,
       "completed": true,
       "authorization": "<secret, matched>"
     },
     {
-      "startedAt": 1796441420563,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444100227,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 99,
       "total": 160,
       "closedEarly": true,
-      "closedAt": 1796441425709,
+      "closedAt": 1796444105391,
       "completed": false,
       "authorization": "<secret, matched>"
     },
     {
-      "startedAt": 1796441426225,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444105888,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 1,
       "total": 14,
       "closedEarly": true,
-      "closedAt": 1796441427469,
+      "closedAt": 1796444107129,
       "completed": false,
       "authorization": "<secret, matched>"
     },
     {
-      "startedAt": 1796441426225,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444105889,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 1,
       "total": 14,
       "closedEarly": true,
-      "closedAt": 1796441427476,
+      "closedAt": 1796444107129,
       "completed": false,
       "authorization": "<secret, matched>"
     },
     {
-      "startedAt": 1796441426226,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444105889,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 1,
       "total": 14,
       "closedEarly": true,
-      "closedAt": 1796441427471,
+      "closedAt": 1796444107135,
       "completed": false,
       "authorization": "<secret, matched>"
     },
     {
-      "startedAt": 1796441426226,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444105890,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 1,
       "total": 14,
       "closedEarly": true,
-      "closedAt": 1796441427469,
+      "closedAt": 1796444107129,
       "completed": false,
       "authorization": "<secret, matched>"
     },
     {
-      "startedAt": 1796441426226,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444105890,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 1,
       "total": 14,
       "closedEarly": true,
-      "closedAt": 1796441427475,
+      "closedAt": 1796444107129,
       "completed": false,
       "authorization": "<secret, matched>"
     },
     {
-      "startedAt": 1796441426226,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444105890,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 1,
       "total": 14,
       "closedEarly": true,
-      "closedAt": 1796441427475,
+      "closedAt": 1796444107135,
       "completed": false,
       "authorization": "<secret, matched>"
     },
     {
-      "startedAt": 1796441426227,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444105890,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 1,
       "total": 14,
       "closedEarly": true,
-      "closedAt": 1796441427475,
+      "closedAt": 1796444107134,
       "completed": false,
       "authorization": "<secret, matched>"
     },
     {
-      "startedAt": 1796441426227,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444105891,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 1,
       "total": 14,
       "closedEarly": true,
-      "closedAt": 1796441427474,
+      "closedAt": 1796444107135,
       "completed": false,
       "authorization": "<secret, matched>"
     },
     {
-      "startedAt": 1796441426227,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444105891,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 1,
       "total": 14,
       "closedEarly": true,
-      "closedAt": 1796441427474,
+      "closedAt": 1796444107131,
       "completed": false,
       "authorization": "<secret, matched>"
     },
     {
-      "startedAt": 1796441426228,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444105891,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 1,
       "total": 14,
       "closedEarly": true,
-      "closedAt": 1796441427473,
+      "closedAt": 1796444107135,
       "completed": false,
       "authorization": "<secret, matched>"
     },
     {
-      "startedAt": 1796441427795,
-      "model": "llama-3.3-70b-versatile",
+      "startedAt": 1796444107454,
+      "model": "openai/gpt-oss-20b",
       "roles": [
         "user"
       ],
       "hasSystemPrompt": true,
-      "maxTokens": 1024,
+      "maxTokens": 2048,
       "sent": 1,
       "total": 14,
       "closedEarly": true,
-      "closedAt": 1796441429018,
+      "closedAt": 1796444108673,
       "completed": false,
       "authorization": "<secret, matched>"
     }

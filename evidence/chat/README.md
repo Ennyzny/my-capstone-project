@@ -73,6 +73,6 @@ The limit is in memory and per server instance, so on serverless hosting it is b
 
 ## Not covered by this evidence
 
-- A real conversation with Groq's Llama model (no Groq key was available here).
+- A real model (see [../chat-live/](../chat-live/README.md) for the run against the deployed preview).
 - A physical phone, and touch-swipe scrolling (the scroll test used a mouse wheel in the emulated viewport).
 - A screen reader.

@@ -1,15 +1,15 @@
 ```
-# /chat evidence run  (2026-12-05T03:30:03.640Z)
+# /chat evidence run  (2026-12-05T04:14:43.434Z)
 App: next start :3199 (production build). Upstream: local fake Groq-compatible server :4010.
 The fake upstream sends 1.2 s of "thinking" silence, then one token every 90 ms.
 
 ## 1. Responses visibly stream token by token
-  thinking indicator seen after 2 ms; first text at 1558 ms after click
-  text length over time (ms:chars): 306:0  494:0  681:0  869:0  1056:0  1245:0  1433:0  1621:8  1809:15  1998:31  2186:40  2375:51  2565:62
+  thinking indicator seen after 2 ms; first text at 1533 ms after click
+  text length over time (ms:chars): 319:0  520:0  712:0  902:0  1091:0  1280:0  1470:0  1659:8  1850:15  2039:31  2227:40  2416:51  2605:67
 PASS  [stream] thinking indicator shown before first token  -> 2 ms after click, no text yet
 PASS  [stream] text arrives in many small steps, not one block  -> 15 distinct lengths observed
 PASS  [stream] text only grows (never flickers back)
-PASS  [stream] partial reply visible while still generating  -> 5 chars at 1558 ms, Stop still shown
+PASS  [stream] partial reply visible while still generating  -> 5 chars at 1533 ms, Stop still shown
 PASS  [stream] indicator -> first token handoff has no empty frame  -> 15 DOM states recorded, 0 with neither dots nor text; dots gone in same commit as first text: true
 
 ## 2. Generation can be stopped mid-stream without breaking state
@@ -17,7 +17,7 @@ PASS  [stop] partial reply stays on screen after Stop  -> "Reed is a fast growin
 PASS  [stop] no more text arrives after Stop  -> length stayed 31 for 500 ms more
 PASS  [stop] reply is marked 'Stopped'
 PASS  [stop] input enabled and Send button back
-PASS  [stop] upstream request was cancelled (not left running)  -> upstream connection closed 3 ms after click; it had sent 6/14 tokens
+PASS  [stop] upstream request was cancelled (not left running)  -> upstream connection closed 4 ms after click; it had sent 6/14 tokens
 PASS  [stop] after Stop, the next send works and completes  -> reply: "Reed is a fast growing wetland plant. I received 5 messages ..."
 PASS  [stop] next request carries the partial reply as history  -> roles sent upstream: user,assistant,user,assistant,user
 
@@ -41,8 +41,8 @@ PASS  [phone] input font >= 16px (iOS does not zoom on focus)  -> 16px
 PASS  [phone] Send and input are 44px+ tap targets  -> Send 80x44, input height 46
 PASS  [phone] starter chips are 44px+ tap targets  -> heights: 44, 44, 44
 PASS  [phone] input is inside the viewport (not hidden below the fold)  -> input bottom 607 <= 667
-PASS  [phone] while streaming at the bottom, view follows new text  -> scrollTop 183 -> 303, gap to bottom 0/0px
-PASS  [phone] scrolling up mid-stream releases the pin (no snap back)  -> still streaming: true; scrollTop 29 -> 29 over 1.2 s while text grew 386 -> 600 chars
+PASS  [phone] while streaming at the bottom, view follows new text  -> scrollTop 217 -> 303, gap to bottom 0/0px
+PASS  [phone] scrolling up mid-stream releases the pin (no snap back)  -> still streaming: true; scrollTop 29 -> 29 over 1.2 s while text grew 393 -> 600 chars
 PASS  [phone] 'Jump to latest' button appears
 PASS  [phone] 'Jump to latest' returns to the bottom and resumes following  -> gap to bottom 0px
 PASS  [phone] Stop works by touch and Send returns
