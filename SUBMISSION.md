@@ -1,7 +1,7 @@
 # Submission: EkoTrstika
 
 Repo: https://github.com/Ennyzny/my-capstone-project
-Live preview URL: **TODO: paste the Vercel URL after the first deploy**
+Live preview URL: https://my-capstone-project-git-feat-scaffold-health-ennyznys-projects.vercel.app (branch preview; production URL https://my-capstone-project-alpha-jet.vercel.app works after the PR is merged into main)
 
 ## Task 1: app built with AI as an assistant
 
@@ -49,5 +49,5 @@ The screen list is my assumption, since the spec is not in the repo. Edit `src/c
 - [x] Every screen routed (`/`, `/products`, `/about`, `/contact`, `/health` return 200 on `next start`).
 - [x] `/health` renders data fetched at request time.
 - [x] No secrets in the repo (`.env*` ignored, `.env.example` has placeholders only).
-- [ ] Preview URL loads on Vercel: not done, needs your login.
+- [x] Preview URL loads on Vercel (all 5 routes return 200, /health shows fetched data). Needed two fixes: Deployment Protection disabled and Framework Preset changed from Other to Next.js.
 - [ ] Responsive at 375px and 1280px: 1280 checked by screenshot. The layout stacks on small screens, but my headless Chrome would not go below about 500px wide, so 375 is not confirmed. Check it in DevTools.
