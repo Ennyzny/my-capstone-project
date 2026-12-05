@@ -2,7 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ContactForm } from "./ContactForm";
-import { evaluateSubmission, type ContactFormState } from "./form-state";
+import { evaluateSubmission, type ContactFormState } from "@/lib/contact/state";
+import { LIMITS } from "@/lib/contact/validation";
 
 // Replace the server action with the same pure server-side logic, run in-process.
 // Optionally delayed so the pending state can be observed.
@@ -22,6 +23,13 @@ describe("ContactForm", () => {
     expect(screen.getByLabelText("Name")).toBeInTheDocument();
     expect(screen.getByLabelText("Email")).toBeInTheDocument();
     expect(screen.getByLabelText("Message")).toBeInTheDocument();
+  });
+
+  it("limits input length to the validator limits", () => {
+    setup();
+    expect(screen.getByLabelText("Name")).toHaveAttribute("maxlength", String(LIMITS.name.max));
+    expect(screen.getByLabelText("Email")).toHaveAttribute("maxlength", String(LIMITS.email.max));
+    expect(screen.getByLabelText("Message")).toHaveAttribute("maxlength", String(LIMITS.message.max));
   });
 
   it("shows three linked errors and focuses Name on an empty submit", async () => {
@@ -80,7 +88,7 @@ describe("ContactForm", () => {
     await user.type(screen.getByLabelText("Message"), "1234567890");
     await user.click(screen.getByRole("button", { name: /send message/i }));
 
-    const status = await screen.findByText(/thank you/i);
+    const status = await screen.findByText(/not delivered/i);
     expect(status).toHaveAttribute("role", "status");
     expect(screen.queryAllByRole("alert")).toHaveLength(0);
     expect(screen.getByLabelText("Name")).toHaveValue("");
@@ -96,7 +104,7 @@ describe("ContactForm", () => {
       await user.click(screen.getByRole("button", { name: /send message/i }));
 
       expect(await screen.findByRole("button", { name: /sending/i })).toBeDisabled();
-      await screen.findByText(/thank you/i);
+      await screen.findByText(/not delivered/i);
       expect(screen.getByRole("button", { name: /send message/i })).toBeEnabled();
     } finally {
       delayMs = 0;
