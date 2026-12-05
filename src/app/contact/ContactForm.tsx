@@ -2,11 +2,11 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { submitContact } from "./actions";
-import { initialContactState } from "./form-state";
-import { type ContactField, firstInvalidField } from "./validation";
+import { initialContactState } from "@/lib/contact/state";
+import { LIMITS, type ContactField, firstInvalidField } from "@/lib/contact/validation";
 
 const inputClass =
-  "mt-1 block w-full rounded border border-zinc-400 bg-white px-3 py-2 text-black aria-[invalid=true]:border-red-700 dark:bg-zinc-900 dark:text-white";
+  "mt-1 block w-full rounded border border-ink-muted bg-surface px-3 py-2 text-ink aria-[invalid=true]:border-danger";
 
 type FieldElement = HTMLInputElement | HTMLTextAreaElement;
 
@@ -36,7 +36,7 @@ export function ContactForm() {
       <p
         id={`${field}-error`}
         role="alert"
-        className="mt-1 text-sm text-red-700 dark:text-red-400"
+        className="mt-1 text-sm text-danger"
       >
         {state.errors[field]}
       </p>
@@ -45,9 +45,9 @@ export function ContactForm() {
   return (
     <form action={formAction} noValidate className="mt-8 space-y-6">
       {/* Always rendered so assistive tech registers the live region before it changes. */}
-      <div role="status" className="text-green-800 dark:text-green-400">
+      <div role="status" className="text-brand">
         {state.status === "success"
-          ? "Thank you. Your message has been received."
+          ? "Your message passed validation, but sending is not set up yet, so it was not delivered."
           : null}
       </div>
 
@@ -63,6 +63,7 @@ export function ContactForm() {
           name="name"
           type="text"
           autoComplete="name"
+          maxLength={LIMITS.name.max}
           defaultValue={state.values.name}
           aria-invalid={state.errors.name ? true : undefined}
           aria-describedby={describedBy("name")}
@@ -83,6 +84,7 @@ export function ContactForm() {
           name="email"
           type="email"
           autoComplete="email"
+          maxLength={LIMITS.email.max}
           defaultValue={state.values.email}
           aria-invalid={state.errors.email ? true : undefined}
           aria-describedby={describedBy("email")}
@@ -102,6 +104,7 @@ export function ContactForm() {
           id="message"
           name="message"
           rows={6}
+          maxLength={LIMITS.message.max}
           defaultValue={state.values.message}
           aria-invalid={state.errors.message ? true : undefined}
           aria-describedby={describedBy("message")}
@@ -113,7 +116,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={pending}
-        className="rounded bg-black px-5 py-2 font-medium text-white disabled:opacity-50 dark:bg-white dark:text-black"
+        className="rounded bg-brand px-5 py-2 font-medium text-brand-ink disabled:opacity-50"
       >
         {pending ? "Sending..." : "Send message"}
       </button>

@@ -66,14 +66,27 @@ Finish by committing to the branch with Conventional Commits message(s). In your
 - Follow-ups while fixing deployment: "probaj ponovo, sacuvao sam", "redeploy je gotov, probaj ponovo", "gdje su skrinovi".
 
 ### How AI assisted
-- Generated the contact form, validator and tests, and the scaffold (layout, nav, pages, health check).
+I directed the work and Claude Code wrote the code. My part: choosing the tasks, giving the briefs, deciding to build the contact form twice (vague and precise) and to run each round in a fresh session, reviewing the results, and doing the Vercel setup myself (connecting the repo, turning off Deployment Protection, changing the Framework Preset from Other to Next.js, which were the two things that kept the first previews from loading). Claude's part:
+- Wrote the contact form, its validator and tests, and the scaffold (layout, navigation, placeholder pages, design tokens, health-check page).
 - Read `node_modules/next/dist/docs` before using Next APIs, which is how it found that `cacheComponents` requires data fetching inside `<Suspense>`.
-- Ran the verification gate (lint, tsc, build, tests) and a headless-Chrome screenshot.
+- Ran the verification gate (lint, tsc, build, tests), checked the live preview with curl and headless Chrome, and wrote the PRs and docs.
 
 ### Manual improvements and corrections
-From the contact-form work (details in WORKFLOW.md): a `sed` that silently deleted the Vitest `plugins` line (lint caught it), a constant exported from a `"use server"` file that crashed `next build` while tests passed, a wrong claim about a shared validator, and a `console.log` of user input in the vague version.
+Honest note: the changes below were made by Claude Code, after I asked it to review the AI-generated code and fix what it found. I reviewed the diffs and merged them, but I did not write them by hand.
 
-From the scaffold round: removed the create-next-app boilerplate home page, fixed the title template so Contact is not titled "Contact | EkoTrstika | EkoTrstika", removed the hard-coded `Arial` body font that overrode Geist, added `.env*.local` and `.vercel` to `.gitignore`, and made the health URL validator reject non-http(s) values (with tests).
+**Review round (PR "fix: review improvements")**
+1. **Misleading success message.** `ContactForm.tsx` said "Your message has been received" while the server action discards the message (delivery is a stub). That broke the CLAUDE.md rule not to hide a stub behind a success message. Now it says the message passed validation but was not delivered. The test asserts the new text.
+2. **Wrong file location.** CLAUDE.md puts pure logic in `src/lib/<feature>/`, but the validator lived in `src/app/contact/`. Moved `validation.ts`, its test and the shared state to `src/lib/contact/` (`state.ts`, matching the naming rule) and updated the imports to the `@/` alias.
+3. **Vitest did not know the `@/` alias.** After the move, lint, `tsc` and `next build` passed but a test file failed to import. Added the alias to `vitest.config.mts`. This is the "tests cannot see their own config" lesson again.
+4. **Hard-coded colours.** The form used raw `zinc`/`red`/`green`/black classes, so its button did not match the green site. Switched to the design tokens (`bg-brand`, `text-danger`, `border-ink-muted`).
+5. **Missing `maxLength`.** Inputs now use the same limits as the validator. A new test checks the attributes, and I confirmed it fails when one `maxLength` is removed.
+
+**Earlier rounds (details in WORKFLOW.md)**
+- A `sed` silently deleted the Vitest `plugins` line and all tests still passed. Lint caught the unused import.
+- A constant exported from a `"use server"` file crashed `next build` while 23 tests passed.
+- A wrong claim that the validator was shared by the form and the action (only the action calls it).
+- The vague version `console.log`ged user input.
+- Scaffold round: removed the create-next-app home page, fixed the title template so Contact is not "Contact | EkoTrstika | EkoTrstika", removed the hard-coded `Arial` body font that overrode Geist, added `.env*.local` and `.vercel` to `.gitignore`, and made the health URL validator reject non-http(s) values (with tests).
 
 ## Task 2: deploy-first scaffold
 
@@ -98,7 +111,7 @@ The screen list is my assumption, since the spec is not in the repo. Edit `src/c
 4. Paste the URL at the top of this file.
 
 ### Evaluation checklist
-- [x] `npm run lint`, `npx tsc --noEmit`, `npm run build`, `npm test` all pass locally (49 tests).
+- [x] `npm run lint`, `npx tsc --noEmit`, `npm run build`, `npm test` all pass locally (50 tests).
 - [x] Every screen routed (`/`, `/products`, `/about`, `/contact`, `/health` return 200 on `next start`).
 - [x] `/health` renders data fetched at request time.
 - [x] No secrets in the repo (`.env*` ignored, `.env.example` has placeholders only).
