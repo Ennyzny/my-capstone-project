@@ -1,16 +1,69 @@
 # Submission: EkoTrstika
 
 Repo: https://github.com/Ennyzny/my-capstone-project
-Live preview URL: https://my-capstone-project-git-feat-scaffold-health-ennyznys-projects.vercel.app (branch preview; production URL https://my-capstone-project-alpha-jet.vercel.app works after the PR is merged into main)
+Live URL (production): https://my-capstone-project-alpha-jet.vercel.app
+Branch preview URL: https://my-capstone-project-git-feat-scaffold-health-ennyznys-projects.vercel.app
 
 ## Task 1: app built with AI as an assistant
 
 EkoTrstika is a Next.js (App Router) + TypeScript + Tailwind site. So far: a contact form with server-side validation and 29 tests, a routed scaffold, and a health-check page.
 
 ### Prompts used
-- Contact form, vague round: "add a contact form to this site".
-- Contact form, precise round: explore-plan-code steps, file location, validation limits, accessibility requirements, example inputs and a verification step. Comparison in [WORKFLOW.md](WORKFLOW.md). TODO: paste the full precise prompt text here.
-- Scaffold round: "Build the scaffold: routes, root layout, navigation, placeholder pages for every screen, Tailwind design tokens, a health-check page that renders fetched data, env var structure, Vercel-ready. Read the bundled Next docs first. Verify with lint, tsc, build, test."
+Prompts are quoted as they were sent (messages to Claude Code are in Bosnian). They were recovered from the local Claude Code session history, not rewritten.
+
+**1. Week 1: repo setup** (session 1)
+- "pogledaj submission za week 1 i jesam li odradio kako treba" and "uradi prvu sedmicu", plus the pasted week 1 brief.
+- "da, prepiši commite i uradi README improvement"
+- "popravi License.md i .gitignore"
+
+**2. Vague vs. precise drill** (session 3)
+- The pasted brief for the drill (build one feature twice, vague and precise, then write WORKFLOW.md) and the mentor tips.
+- "Redo round two in a fresh session and tell me what i need to screenshot for submission"
+- "delete the old vague and precise branches"
+
+Claude then wrote the two prompts below and ran each in a fresh agent with no shared context. They were written by Claude from my brief, not typed by me.
+
+Vague round, the whole task prompt:
+```text
+add a contact form to this site
+```
+(followed by a logistics-only note: branch name, `npm install`, commit, do not push.)
+
+Precise round, in full:
+```text
+Work only inside the git checkout at C:/Users/dajic/AppData/Local/Temp/claude/d0b75bc258ba8437/76c96339-5838-49e6-b25d-1c1b0fa26db5/scratchpad/wt-precise-v2 (already on branch experiment/contact-form-precise-v2). It is a Next.js + TypeScript + Tailwind site (EkoTrstika, a small business website). Do not touch any other directory or branch, and do not push.
+
+TASK: add a contact form at /contact with fields name, email and message.
+
+Process: explore first, then write a short plan (files, approach), then implement. Read CLAUDE.md and AGENTS.md, and read the relevant Next.js guide in node_modules/next/dist/docs before writing code. Run `npm install` first (node_modules is missing).
+
+Constraints:
+- Use the App Router under src/app/contact/. Keep pure validation logic in a separate module with no React/Next imports so it can be unit-tested.
+- Validation rules: name required, 2-80 chars after trimming; email required, valid format, max 254; message required, 10-1000 chars after trimming. Whitespace-only counts as empty.
+- Validation must run on the server too, not only in the browser.
+- Accessibility: every field has a visible label tied to its input; error messages are linked to their field and announced; focus goes to the first invalid field after a failed submit; confirmation after success is announced.
+- Preserve what the user typed when validation fails. Disable the submit button while sending.
+- No new runtime dependencies. Do not use `any`. Do not console.log user input.
+- Delivery (email/database) is out of scope: leave a clear TODO, and do not hide that it is a stub.
+
+Example behavior:
+- Submitting an empty form shows three errors and focuses Name.
+- "a@b" as email is rejected; "a@b.co" is accepted.
+- A name of "A" is rejected; "Al" is accepted. A message of 9 chars is rejected; 10 is accepted.
+- After a failed submit, the fields still contain what was typed.
+
+Verification (required, do not skip): write unit tests for the validation module and component tests for the form (Vitest + Testing Library are fine as dev dependencies), then RUN them. Also run `npm run lint`, `npx tsc --noEmit` and `npm run build`, and fix everything that fails. Break one validation rule on purpose to confirm a test fails, then restore it.
+
+Finish by committing to the branch with Conventional Commits message(s). In your final reply report: roughly how long you spent, what you ran and the results, every problem you hit and fixed along the way (be specific, including anything the tests did not catch), and anything you could not verify.
+```
+
+**3. Scaffold and deploy** (this session)
+- Pasted brief: "Deploying on day one... scaffold the app: routes, root layout, navigation, placeholder pages for every screen... Tailwind and base design tokens... connect the repo to Vercel... health-check page that renders fetched data."
+- "odradi sta se trazi i poskrinaj sta treba za evaluaciju"
+- "da, commituj i pushaj i sta ti treba od mene za vercel login"
+- "odradi sta jos treba"
+- "da, merge-uj PR"
+- Follow-ups while fixing deployment: "probaj ponovo, sacuvao sam", "redeploy je gotov, probaj ponovo", "gdje su skrinovi".
 
 ### How AI assisted
 - Generated the contact form, validator and tests, and the scaffold (layout, nav, pages, health check).
