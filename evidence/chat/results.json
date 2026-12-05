@@ -1,0 +1,510 @@
+{
+  "rows": [
+    {
+      "criterion": "stream",
+      "name": "thinking indicator shown before first token",
+      "ok": true,
+      "detail": "2 ms after click, no text yet"
+    },
+    {
+      "criterion": "stream",
+      "name": "text arrives in many small steps, not one block",
+      "ok": true,
+      "detail": "15 distinct lengths observed"
+    },
+    {
+      "criterion": "stream",
+      "name": "text only grows (never flickers back)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "criterion": "stream",
+      "name": "partial reply visible while still generating",
+      "ok": true,
+      "detail": "5 chars at 1533 ms, Stop still shown"
+    },
+    {
+      "criterion": "stream",
+      "name": "indicator -> first token handoff has no empty frame",
+      "ok": true,
+      "detail": "15 DOM states recorded, 0 with neither dots nor text; dots gone in same commit as first text: true"
+    },
+    {
+      "criterion": "stop",
+      "name": "partial reply stays on screen after Stop",
+      "ok": true,
+      "detail": "\"Reed is a fast growing wetland ...\" (31 chars)"
+    },
+    {
+      "criterion": "stop",
+      "name": "no more text arrives after Stop",
+      "ok": true,
+      "detail": "length stayed 31 for 500 ms more"
+    },
+    {
+      "criterion": "stop",
+      "name": "reply is marked 'Stopped'",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "criterion": "stop",
+      "name": "input enabled and Send button back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "criterion": "stop",
+      "name": "upstream request was cancelled (not left running)",
+      "ok": true,
+      "detail": "upstream connection closed 4 ms after click; it had sent 6/14 tokens"
+    },
+    {
+      "criterion": "stop",
+      "name": "after Stop, the next send works and completes",
+      "ok": true,
+      "detail": "reply: \"Reed is a fast growing wetland plant. I received 5 messages ...\""
+    },
+    {
+      "criterion": "stop",
+      "name": "next request carries the partial reply as history",
+      "ok": true,
+      "detail": "roles sent upstream: user,assistant,user,assistant,user"
+    },
+    {
+      "criterion": "state",
+      "name": "each turn sends the whole history (1, 3, 5 messages)",
+      "ok": true,
+      "detail": "messages per request: 1, 3, 5"
+    },
+    {
+      "criterion": "state",
+      "name": "turn 3 can use what turn 1 said",
+      "ok": true,
+      "detail": "fake model reads the name from the history the app sent"
+    },
+    {
+      "criterion": "state",
+      "name": "refresh restores the conversation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "criterion": "key",
+      "name": "key is not in any request the browser made",
+      "ok": true,
+      "detail": "56 browser requests inspected (urls, headers, bodies)"
+    },
+    {
+      "criterion": "key",
+      "name": "key is not in any HTML/JS/JSON the server sent",
+      "ok": true,
+      "detail": "44 responses inspected"
+    },
+    {
+      "criterion": "key",
+      "name": "key is not in the built client bundle",
+      "ok": true,
+      "detail": "28 files in .next/static scanned"
+    },
+    {
+      "criterion": "key",
+      "name": "the server DID use the key upstream",
+      "ok": true,
+      "detail": "all 6 upstream calls carried the Authorization header (server-side)"
+    },
+    {
+      "criterion": "key",
+      "name": "browser talks only to /api/chat, never to the model API",
+      "ok": true,
+      "detail": "browser POSTed to /api/chat"
+    },
+    {
+      "criterion": "key",
+      "name": "invalid request is rejected without calling the model",
+      "ok": true,
+      "detail": "HTTP 400 {\"error\":\"Send at least one message.\"}"
+    },
+    {
+      "criterion": "phone",
+      "name": "no horizontal page scroll",
+      "ok": true,
+      "detail": "scrollWidth 375 <= 375"
+    },
+    {
+      "criterion": "phone",
+      "name": "input font >= 16px (iOS does not zoom on focus)",
+      "ok": true,
+      "detail": "16px"
+    },
+    {
+      "criterion": "phone",
+      "name": "Send and input are 44px+ tap targets",
+      "ok": true,
+      "detail": "Send 80x44, input height 46"
+    },
+    {
+      "criterion": "phone",
+      "name": "starter chips are 44px+ tap targets",
+      "ok": true,
+      "detail": "heights: 44, 44, 44"
+    },
+    {
+      "criterion": "phone",
+      "name": "input is inside the viewport (not hidden below the fold)",
+      "ok": true,
+      "detail": "input bottom 607 <= 667"
+    },
+    {
+      "criterion": "phone",
+      "name": "while streaming at the bottom, view follows new text",
+      "ok": true,
+      "detail": "scrollTop 217 -> 303, gap to bottom 0/0px"
+    },
+    {
+      "criterion": "phone",
+      "name": "scrolling up mid-stream releases the pin (no snap back)",
+      "ok": true,
+      "detail": "still streaming: true; scrollTop 29 -> 29 over 1.2 s while text grew 393 -> 600 chars"
+    },
+    {
+      "criterion": "phone",
+      "name": "'Jump to latest' button appears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "criterion": "phone",
+      "name": "'Jump to latest' returns to the bottom and resumes following",
+      "ok": true,
+      "detail": "gap to bottom 0px"
+    },
+    {
+      "criterion": "phone",
+      "name": "Stop works by touch and Send returns",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "criterion": "limit",
+      "name": "first 10 requests from one IP are accepted",
+      "ok": true,
+      "detail": "statuses: 200,200,200,200,200,200,200,200,200,200"
+    },
+    {
+      "criterion": "limit",
+      "name": "11th request is answered 429 with Retry-After",
+      "ok": true,
+      "detail": "HTTP 429, Retry-After 59s, body {\"error\":\"Too many requests. Please wait 59 seconds and try again.\"}"
+    },
+    {
+      "criterion": "limit",
+      "name": "the blocked request never reached the model",
+      "ok": true,
+      "detail": "10 upstream calls for 11 requests"
+    },
+    {
+      "criterion": "limit",
+      "name": "a different IP is not affected",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "criterion": "limit",
+      "name": "visitor sees a clear message, not a generic error",
+      "ok": true,
+      "detail": "\"Too many requests. Please wait 57 seconds and try again. Try again\""
+    },
+    {
+      "criterion": "limit",
+      "name": "their message stays and input remains usable",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "upstream": [
+    {
+      "startedAt": 1796444084227,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 14,
+      "total": 14,
+      "closedEarly": false,
+      "closedAt": 1796444086600,
+      "completed": true,
+      "authorization": "<secret, matched>"
+    },
+    {
+      "startedAt": 1796444086681,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user",
+        "assistant",
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 6,
+      "total": 14,
+      "closedEarly": true,
+      "closedAt": 1796444088410,
+      "completed": false,
+      "authorization": "<secret, matched>"
+    },
+    {
+      "startedAt": 1796444089682,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user",
+        "assistant",
+        "user",
+        "assistant",
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 14,
+      "total": 14,
+      "closedEarly": false,
+      "closedAt": 1796444092061,
+      "completed": true,
+      "authorization": "<secret, matched>"
+    },
+    {
+      "startedAt": 1796444092165,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 14,
+      "total": 14,
+      "closedEarly": false,
+      "closedAt": 1796444094562,
+      "completed": true,
+      "authorization": "<secret, matched>"
+    },
+    {
+      "startedAt": 1796444094620,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user",
+        "assistant",
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 14,
+      "total": 14,
+      "closedEarly": false,
+      "closedAt": 1796444096995,
+      "completed": true,
+      "authorization": "<secret, matched>"
+    },
+    {
+      "startedAt": 1796444097038,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user",
+        "assistant",
+        "user",
+        "assistant",
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 16,
+      "total": 16,
+      "closedEarly": false,
+      "closedAt": 1796444099604,
+      "completed": true,
+      "authorization": "<secret, matched>"
+    },
+    {
+      "startedAt": 1796444100227,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 99,
+      "total": 160,
+      "closedEarly": true,
+      "closedAt": 1796444105391,
+      "completed": false,
+      "authorization": "<secret, matched>"
+    },
+    {
+      "startedAt": 1796444105888,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 1,
+      "total": 14,
+      "closedEarly": true,
+      "closedAt": 1796444107129,
+      "completed": false,
+      "authorization": "<secret, matched>"
+    },
+    {
+      "startedAt": 1796444105889,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 1,
+      "total": 14,
+      "closedEarly": true,
+      "closedAt": 1796444107129,
+      "completed": false,
+      "authorization": "<secret, matched>"
+    },
+    {
+      "startedAt": 1796444105889,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 1,
+      "total": 14,
+      "closedEarly": true,
+      "closedAt": 1796444107135,
+      "completed": false,
+      "authorization": "<secret, matched>"
+    },
+    {
+      "startedAt": 1796444105890,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 1,
+      "total": 14,
+      "closedEarly": true,
+      "closedAt": 1796444107129,
+      "completed": false,
+      "authorization": "<secret, matched>"
+    },
+    {
+      "startedAt": 1796444105890,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 1,
+      "total": 14,
+      "closedEarly": true,
+      "closedAt": 1796444107129,
+      "completed": false,
+      "authorization": "<secret, matched>"
+    },
+    {
+      "startedAt": 1796444105890,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 1,
+      "total": 14,
+      "closedEarly": true,
+      "closedAt": 1796444107135,
+      "completed": false,
+      "authorization": "<secret, matched>"
+    },
+    {
+      "startedAt": 1796444105890,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 1,
+      "total": 14,
+      "closedEarly": true,
+      "closedAt": 1796444107134,
+      "completed": false,
+      "authorization": "<secret, matched>"
+    },
+    {
+      "startedAt": 1796444105891,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 1,
+      "total": 14,
+      "closedEarly": true,
+      "closedAt": 1796444107135,
+      "completed": false,
+      "authorization": "<secret, matched>"
+    },
+    {
+      "startedAt": 1796444105891,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 1,
+      "total": 14,
+      "closedEarly": true,
+      "closedAt": 1796444107131,
+      "completed": false,
+      "authorization": "<secret, matched>"
+    },
+    {
+      "startedAt": 1796444105891,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 1,
+      "total": 14,
+      "closedEarly": true,
+      "closedAt": 1796444107135,
+      "completed": false,
+      "authorization": "<secret, matched>"
+    },
+    {
+      "startedAt": 1796444107454,
+      "model": "openai/gpt-oss-20b",
+      "roles": [
+        "user"
+      ],
+      "hasSystemPrompt": true,
+      "maxTokens": 2048,
+      "sent": 1,
+      "total": 14,
+      "closedEarly": true,
+      "closedAt": 1796444108673,
+      "completed": false,
+      "authorization": "<secret, matched>"
+    }
+  ]
+}
