@@ -26,3 +26,30 @@ export function describeChatError(error: unknown): string {
   }
   return GENERIC_ERROR;
 }
+
+const MAX_LOG_CHARS = 300;
+
+/**
+ * One-line, server-log-safe summary of a failed model call: error name, HTTP
+ * status and message only. It deliberately leaves out request bodies, headers
+ * and the conversation (CLAUDE.md rule 11: never log user input). Anything
+ * that looks like an API key or bearer token is masked, and the text is cut
+ * to a fixed length. The visitor never sees this; only the server log does.
+ */
+export function summarizeUpstreamError(error: unknown): string {
+  if (typeof error !== "object" || error === null) {
+    return "non-error value thrown";
+  }
+  const e = error as { name?: unknown; statusCode?: unknown; message?: unknown };
+  const name = typeof e.name === "string" ? e.name : "Error";
+  const status = typeof e.statusCode === "number" ? e.statusCode : "n/a";
+  const message = typeof e.message === "string" ? e.message : "no message";
+  const safe = message
+    .replace(/gsk_[A-Za-z0-9_-]+/g, "gsk_***")
+    .replace(/sk-[A-Za-z0-9_-]{8,}/g, "sk-***")
+    .replace(/Bearer\s+\S+/gi, "Bearer ***")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, MAX_LOG_CHARS);
+  return `${name} status=${status} message=${safe}`;
+}

@@ -11,6 +11,7 @@ import {
   MAX_OUTPUT_TOKENS,
   SYSTEM_PROMPT,
 } from "@/lib/chat/config";
+import { summarizeUpstreamError } from "@/lib/chat/errors";
 import { clientKey, createRateLimiter } from "@/lib/chat/rate-limit";
 import { parseChatRequest } from "@/lib/chat/validation";
 
@@ -72,7 +73,11 @@ export async function POST(req: Request) {
     stream: toUIMessageStream({
       stream: result.stream,
       // Never forward provider error text (it can contain request details).
-      onError: () => "Something went wrong. Please try again.",
+      // The cause goes to the server log only, in a redacted one-line form.
+      onError: (error) => {
+        console.error("[chat] model call failed:", summarizeUpstreamError(error));
+        return "Something went wrong. Please try again.";
+      },
     }),
   });
 }
