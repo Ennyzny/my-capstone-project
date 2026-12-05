@@ -57,6 +57,15 @@ export const MAX_OUTPUT_TOKENS = 2048;
  */
 export const GROQ_OPTIONS = { reasoningEffort: "low" } as const;
 
+/**
+ * Pacing for `smoothStream`. Groq is so fast that a short reply arrives in
+ * about 100 ms, which looks like it appeared all at once. Releasing the text
+ * one word at a time makes the streaming visible and keeps the pace even.
+ * 20 ms per word: a 40-word answer takes about a second; raise the delay for
+ * a slower feel, or set it to `null` to show text the instant it arrives.
+ */
+export const SMOOTH_STREAM = { delayInMs: 20, chunking: "word" } as const;
+
 /** Request limits, enforced on the server by `parseChatRequest`. */
 export const LIMITS = {
   /** Most messages accepted in one request (a long conversation is cut off, not truncated silently). */

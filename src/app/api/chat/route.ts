@@ -2,6 +2,7 @@ import { createGroq } from "@ai-sdk/groq";
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
+  smoothStream,
   streamText,
   toUIMessageStream,
 } from "ai";
@@ -10,6 +11,7 @@ import {
   GROQ_OPTIONS,
   LIMITS,
   MAX_OUTPUT_TOKENS,
+  SMOOTH_STREAM,
   SYSTEM_PROMPT,
 } from "@/lib/chat/config";
 import { summarizeUpstreamError } from "@/lib/chat/errors";
@@ -67,6 +69,7 @@ export async function POST(req: Request) {
     messages: await convertToModelMessages(parsed.messages),
     maxOutputTokens: MAX_OUTPUT_TOKENS,
     providerOptions: { groq: GROQ_OPTIONS },
+    experimental_transform: smoothStream(SMOOTH_STREAM),
     // "Stop" in the browser aborts the fetch; this cancels the upstream call too.
     abortSignal: req.signal,
   });
