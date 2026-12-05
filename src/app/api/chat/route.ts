@@ -7,6 +7,7 @@ import {
 } from "ai";
 import {
   DEFAULT_MODEL_ID,
+  GROQ_OPTIONS,
   LIMITS,
   MAX_OUTPUT_TOKENS,
   SYSTEM_PROMPT,
@@ -65,6 +66,7 @@ export async function POST(req: Request) {
     instructions: SYSTEM_PROMPT,
     messages: await convertToModelMessages(parsed.messages),
     maxOutputTokens: MAX_OUTPUT_TOKENS,
+    providerOptions: { groq: GROQ_OPTIONS },
     // "Stop" in the browser aborts the fetch; this cancels the upstream call too.
     abortSignal: req.signal,
   });
