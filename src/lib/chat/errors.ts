@@ -53,3 +53,20 @@ export function summarizeUpstreamError(error: unknown): string {
     .slice(0, MAX_LOG_CHARS);
   return `${name} status=${status} message=${safe}`;
 }
+
+export const GENERIC_TOOL_ERROR = "The lead check couldn't run. Please try again.";
+
+/**
+ * Text to show on a failed tool card. The tool's own errors are short
+ * sentences written for visitors; schema-validation failures (the model sent
+ * bad arguments) are long, machine-shaped text. Only a short, single-line
+ * message is shown; anything else gets the generic text.
+ */
+export function describeToolError(errorText: unknown): string {
+  if (typeof errorText !== "string") return GENERIC_TOOL_ERROR;
+  const text = errorText.trim();
+  if (text.length === 0 || text.length > 120 || /[\n{}\[\]]/.test(text)) {
+    return GENERIC_TOOL_ERROR;
+  }
+  return text;
+}

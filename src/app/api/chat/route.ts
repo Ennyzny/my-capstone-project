@@ -2,6 +2,7 @@ import { createGroq } from "@ai-sdk/groq";
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
+  isStepCount,
   smoothStream,
   streamText,
   toUIMessageStream,
@@ -16,6 +17,8 @@ import {
 } from "@/lib/chat/config";
 import { summarizeUpstreamError } from "@/lib/chat/errors";
 import { clientKey, createRateLimiter } from "@/lib/chat/rate-limit";
+import { LeadScoringError } from "@/lib/chat/lead-score";
+import { chatTools } from "@/lib/chat/tools";
 import { parseChatRequest } from "@/lib/chat/validation";
 
 // `baseURL` is only for tests and proxies; unset means Groq's own endpoint.
@@ -67,6 +70,10 @@ export async function POST(req: Request) {
     model: groq(process.env.CHAT_MODEL || DEFAULT_MODEL_ID),
     instructions: SYSTEM_PROMPT,
     messages: await convertToModelMessages(parsed.messages),
+    tools: chatTools,
+    // Step 1: the model calls a tool. Step 2: it answers from the result.
+    // The third step is a spare for one retry; it also bounds the loop.
+    stopWhen: isStepCount(3),
     maxOutputTokens: MAX_OUTPUT_TOKENS,
     providerOptions: { groq: GROQ_OPTIONS },
     experimental_transform: smoothStream(SMOOTH_STREAM),
@@ -81,7 +88,11 @@ export async function POST(req: Request) {
       sendReasoning: false,
       // Never forward provider error text (it can contain request details).
       // The cause goes to the server log only, in a redacted one-line form.
+      // This also handles failed tool calls (the SDK redacts them through it
+      // while `onError` is set): only a `LeadScoringError`, whose message is
+      // written for visitors, is passed on; bad model arguments and bugs are not.
       onError: (error) => {
+        if (error instanceof LeadScoringError) return error.message;
         console.error("[chat] model call failed:", summarizeUpstreamError(error));
         return "Something went wrong. Please try again.";
       },

@@ -1,7 +1,6 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
-import type { UIMessage } from "ai";
 import {
   useCallback,
   useEffect,
@@ -14,9 +13,11 @@ import { GREETING, LIMITS, STARTER_PROMPTS } from "@/lib/chat/config";
 import { describeChatError } from "@/lib/chat/errors";
 import { nextPinned } from "@/lib/chat/scroll";
 import { STORAGE_KEY, parseStoredMessages } from "@/lib/chat/storage";
+import type { ChatUIMessage } from "@/lib/chat/tools";
+import { LeadScoreCard } from "./LeadScoreCard";
 import { Markdown } from "./Markdown";
 
-function textOf(message: UIMessage): string {
+function textOf(message: ChatUIMessage): string {
   return message.parts
     .map((part) => (part.type === "text" ? part.text : ""))
     .join("");
@@ -64,17 +65,18 @@ function Bubble({
   );
 }
 
-function ChatPanel({ initialMessages }: { initialMessages: UIMessage[] }) {
+function ChatPanel({ initialMessages }: { initialMessages: ChatUIMessage[] }) {
   const [stoppedIds, setStoppedIds] = useState<ReadonlySet<string>>(new Set());
   const [input, setInput] = useState("");
   const [showJump, setShowJump] = useState(false);
 
   const { messages, sendMessage, status, stop, error, regenerate, setMessages, clearError } =
-    useChat({
+    useChat<ChatUIMessage>({
       messages: initialMessages,
       onFinish: ({ message, isAbort }) => {
         if (!isAbort) return;
-        if (textOf(message).trim() === "") {
+        const hasToolCard = message.parts.some((p) => p.type === "tool-scoreLead");
+        if (textOf(message).trim() === "" && !hasToolCard) {
           // Stopped before the first token: drop the empty reply entirely.
           setMessages((prev) => prev.filter((m) => m.id !== message.id));
         } else {
@@ -218,13 +220,39 @@ function ChatPanel({ initialMessages }: { initialMessages: UIMessage[] }) {
             }
             // Keyed by the message it replies to, so the "thinking" bubble and
             // the real reply are the same DOM node: no remount, no flicker.
+            // Parts render in order: text bubbles and tool cards interleave.
             const isLast = i === messages.length - 1;
+            const hasText = textOf(message).length > 0;
             return (
               <div key={`reply-${messages[i - 1]?.id ?? message.id}`}>
-                <Bubble role="assistant">
-                  {text ? <Markdown text={text} /> : null}
-                  {isLast && showDots && !text ? <ThinkingDots /> : null}
-                </Bubble>
+                {message.parts.map((part, j) => {
+                  if (part.type === "text") {
+                    return part.text ? (
+                      <Bubble key={`text-${j}`} role="assistant">
+                        <Markdown text={part.text} />
+                      </Bubble>
+                    ) : null;
+                  }
+                  if (part.type === "tool-scoreLead") {
+                    return (
+                      <LeadScoreCard
+                        key={part.toolCallId}
+                        part={part}
+                        retryDisabled={busy}
+                        onRetry={() => {
+                          clearError();
+                          void regenerate();
+                        }}
+                      />
+                    );
+                  }
+                  return null;
+                })}
+                {isLast && showDots && !hasText ? (
+                  <Bubble key="dots" role="assistant">
+                    <ThinkingDots />
+                  </Bubble>
+                ) : null}
                 {stoppedIds.has(message.id) && (
                   <p className="mt-1 pl-1 text-xs text-ink-muted">Stopped</p>
                 )}
@@ -234,7 +262,7 @@ function ChatPanel({ initialMessages }: { initialMessages: UIMessage[] }) {
 
           {awaitingReply && (
             <div key={`reply-${last.id}`}>
-              <Bubble role="assistant">
+              <Bubble key="dots" role="assistant">
                 <ThinkingDots />
               </Bubble>
             </div>

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   GENERIC_ERROR,
+  GENERIC_TOOL_ERROR,
   describeChatError,
+  describeToolError,
   summarizeUpstreamError,
 } from "./errors";
 
@@ -68,5 +70,29 @@ describe("describeChatError", () => {
   it("accepts an error of exactly 200 characters", () => {
     const text = "x".repeat(200);
     expect(describeChatError(new Error(JSON.stringify({ error: text })))).toBe(text);
+  });
+});
+
+describe("describeToolError", () => {
+  it("shows a short single-line message", () => {
+    expect(describeToolError("We can't deliver to US yet.")).toBe("We can't deliver to US yet.");
+  });
+  it("trims whitespace", () => {
+    expect(describeToolError("  Oops.  ")).toBe("Oops.");
+  });
+  it.each([
+    ["empty", ""],
+    ["whitespace only", "   "],
+    ["undefined", undefined],
+    ["a number", 42],
+    ["an object", { message: "x" }],
+    ["max+1 chars", "a".repeat(121)],
+    ["multi-line", "line one\nline two"],
+    ["JSON-looking schema error", '[{"code":"invalid_type","path":["quantity"]}]'],
+  ])("falls back to the generic text for %s", (_n, input) => {
+    expect(describeToolError(input)).toBe(GENERIC_TOOL_ERROR);
+  });
+  it("accepts exactly 120 chars", () => {
+    expect(describeToolError("a".repeat(120))).toBe("a".repeat(120));
   });
 });
