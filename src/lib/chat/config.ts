@@ -5,10 +5,13 @@
  * the Groq provider reads `GROQ_API_KEY` from the server environment in the
  * route handler (`src/app/api/chat/route.ts`).
  *
- * Provider: Groq's free tier (Llama 3.3 70B, roughly 30 requests/minute and
- * 1,000/day for the whole key, so the per-IP limit below is deliberately
- * lower). To switch provider, change the import in the route and the model ID
- * here; nothing else depends on it.
+ * Provider: Groq's free tier. Limits apply to the whole key (on the order of
+ * 30 requests/minute and a daily cap, varying by model), so the per-IP limit
+ * below is deliberately lower. Groq retires and gates models over time: a
+ * 404 "model does not exist or you do not have access" in the server log
+ * means the model ID is not available to your account. Fix it without a code
+ * change by setting `CHAT_MODEL` (see below). To switch provider, change the
+ * import in the route and the model ID here; nothing else depends on it.
  *
  * Later features (e.g. FE-07) should extend this file rather than hard-code
  * model settings in the route.
@@ -18,7 +21,7 @@
  * Model ID. Override per environment with the server-only `CHAT_MODEL` variable
  * (read in the route handler), e.g. another model on the same provider.
  */
-export const DEFAULT_MODEL_ID = "llama-3.3-70b-versatile";
+export const DEFAULT_MODEL_ID = "llama-3.1-8b-instant";
 
 /**
  * System prompt, sent as `instructions` to `streamText`.
