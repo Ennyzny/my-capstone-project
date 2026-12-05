@@ -8,26 +8,42 @@ import {
 import {
   ANTHROPIC_OPTIONS,
   DEFAULT_MODEL_ID,
+  LIMITS,
   MAX_OUTPUT_TOKENS,
   SYSTEM_PROMPT,
 } from "@/lib/chat/config";
+import { clientKey, createRateLimiter } from "@/lib/chat/rate-limit";
 import { parseChatRequest } from "@/lib/chat/validation";
 
 // A reply is cut off when the request reaches this limit (seconds).
 export const maxDuration = 60;
 
-function json(error: string, status: number) {
-  return Response.json({ error }, { status });
+const perMinute =
+  Number.parseInt(process.env.CHAT_RATE_LIMIT_PER_MIN ?? "", 10) ||
+  LIMITS.rateLimitPerMinute;
+
+// Best effort: counters live in this server instance's memory (rate-limit.ts).
+const limiter = createRateLimiter({ limit: perMinute, windowMs: 60_000 });
+
+function json(error: string, status: number, headers?: HeadersInit) {
+  return Response.json({ error }, { status, headers });
 }
 
 export async function POST(req: Request) {
-  // TODO: per-IP rate limiting. Input size and output tokens are capped, but
-  // anyone with the preview URL can still send unlimited requests on our key.
-  //
   // The key stays on the server: it is read from the environment by the
   // Anthropic provider and never sent to, or bundled for, the browser.
   if (!process.env.ANTHROPIC_API_KEY) {
     return json("The chat is not configured.", 503);
+  }
+
+  // Cheapest check first, before reading the body or touching the model.
+  const limit = limiter.check(clientKey(req.headers));
+  if (!limit.ok) {
+    return json(
+      `Too many requests. Please wait ${limit.retryAfterSeconds} seconds and try again.`,
+      429,
+      { "Retry-After": String(limit.retryAfterSeconds) },
+    );
   }
 
   let body: unknown;
@@ -37,7 +53,7 @@ export async function POST(req: Request) {
     return json("Request body must be JSON.", 400);
   }
 
-  // Validate first, before touching the model (CLAUDE.md rule 4).
+  // Validate before touching the model (CLAUDE.md rule 4).
   const parsed = parseChatRequest(body);
   if (!parsed.ok) return json(parsed.error, 400);
 

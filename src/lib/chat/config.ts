@@ -55,6 +55,11 @@ export const LIMITS = {
   maxUserChars: 2000,
   /** Longest assistant message echoed back by the client, in characters. */
   maxAssistantChars: 20000,
+  /**
+   * Requests per client IP per minute (best effort, in memory; see
+   * rate-limit.ts). Override with the server-only CHAT_RATE_LIMIT_PER_MIN.
+   */
+  rateLimitPerMinute: 10,
 } as const;
 
 /** The first thing the assistant says; shown by the UI, not sent to the model. */

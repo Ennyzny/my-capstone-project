@@ -14,10 +14,14 @@ vi.mock("@ai-sdk/anthropic", () => ({ anthropic: (id: string) => ({ id }) }));
 import { MAX_OUTPUT_TOKENS, SYSTEM_PROMPT } from "@/lib/chat/config";
 import { POST } from "./route";
 
-const post = (body: unknown, raw?: string) =>
+let nextIp = 1;
+// Each call gets its own client address unless a test passes one, so the
+// in-memory rate limiter does not leak between unrelated tests.
+const post = (body: unknown, raw?: string, ip = `10.0.0.${nextIp++}`) =>
   POST(
     new Request("http://localhost/api/chat", {
       method: "POST",
+      headers: { "x-forwarded-for": ip },
       body: raw ?? JSON.stringify(body),
     }),
   );
@@ -58,6 +62,23 @@ describe("POST /api/chat", () => {
     const res = await post(body);
     expect(res.status).toBe(400);
     expect(streamTextMock).not.toHaveBeenCalled();
+  });
+
+  it("allows 10 requests per client per minute, then answers 429 without calling the model", async () => {
+    const body = { messages: [userMsg("hi")] };
+    for (let i = 0; i < 10; i++) {
+      expect((await post(body, undefined, "192.0.2.50")).status).toBe(200);
+    }
+    expect(streamTextMock).toHaveBeenCalledTimes(10);
+
+    const blocked = await post(body, undefined, "192.0.2.50");
+    expect(blocked.status).toBe(429);
+    expect(Number(blocked.headers.get("retry-after"))).toBeGreaterThanOrEqual(1);
+    expect((await blocked.json()).error).toMatch(/too many requests/i);
+    expect(streamTextMock).toHaveBeenCalledTimes(10);
+
+    // another client is unaffected
+    expect((await post(body, undefined, "192.0.2.51")).status).toBe(200);
   });
 
   it("never puts the API key in a response", async () => {

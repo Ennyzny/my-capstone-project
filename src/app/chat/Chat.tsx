@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { GREETING, LIMITS, STARTER_PROMPTS } from "@/lib/chat/config";
+import { describeChatError } from "@/lib/chat/errors";
 import { nextPinned } from "@/lib/chat/scroll";
 import { STORAGE_KEY, parseStoredMessages } from "@/lib/chat/storage";
 import { Markdown } from "./Markdown";
@@ -244,7 +245,7 @@ function ChatPanel({ initialMessages }: { initialMessages: UIMessage[] }) {
               role="alert"
               className="flex flex-wrap items-center gap-3 rounded-lg border border-danger px-3 py-2 text-sm text-danger"
             >
-              <span>Something went wrong. Your message is still here.</span>
+              <span>{describeChatError(error)}</span>
               <button
                 type="button"
                 onClick={() => {

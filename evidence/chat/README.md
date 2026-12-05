@@ -4,7 +4,7 @@ Real Chrome, production build (`next start`), real HTTP/SSE. The upstream model 
 
 Reproduce: see the header of [scripts/chat-evidence.mjs](../../scripts/chat-evidence.mjs). Full log: [REPORT.md](REPORT.md). Raw data: [results.json](results.json).
 
-**Result: 31 of 31 checks pass.**
+**Result: 37 of 37 checks pass** (31 for the five evaluation criteria, 6 for the abuse limit in section 6).
 
 ## 1. Responses visibly stream token by token (5/5)
 
@@ -57,6 +57,19 @@ No screenshot: the proof is what was inspected. The test used a recognisable sec
 | Empty | Streaming, pinned | Scrolled up, jump button | Stopped |
 |---|---|---|---|
 | ![empty](07-empty-phone.png) | ![pinned](08-streaming-pinned-phone.png) | ![jump](09-scrolled-up-jump-phone.png) | ![stopped](10-stopped-phone.png) |
+
+## 6. Abuse limit: 10 requests per minute per client IP (6/6)
+
+Not one of the five criteria; added so a public preview link cannot burn the API key unchecked.
+
+- The first 10 requests from one IP are accepted; the 11th gets HTTP 429 with `Retry-After`.
+- The upstream log shows 10 model calls for 11 requests, so the blocked one never reached the model.
+- A different IP is unaffected.
+- The visitor sees "Too many requests. Please wait 60 seconds and try again." with a retry button; their message stays and the input still works.
+
+![rate limited](11-rate-limited-desktop.png)
+
+The limit is in memory and per server instance, so on serverless hosting it is best effort (see `src/lib/chat/rate-limit.ts`).
 
 ## Not covered by this evidence
 

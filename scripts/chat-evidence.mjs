@@ -266,7 +266,7 @@ try {
   });
 
   // ============================ desktop context ============================
-  const ctx = await browser.newContext({ viewport: { width: 1000, height: 800 } });
+  const ctx = await browser.newContext({ viewport: { width: 1000, height: 800 }, extraHTTPHeaders: { "x-forwarded-for": "198.51.100.1" } });
   const page = await ctx.newPage();
 
   // Network capture for the API-key criterion.
@@ -404,6 +404,7 @@ try {
   log();
   log("## 5. Usable at phone width (375 x 667, touch, mobile UA)");
   const phone = await browser.newContext({
+    extraHTTPHeaders: { "x-forwarded-for": "198.51.100.2" },
     viewport: { width: 375, height: 667 },
     isMobile: true,
     hasTouch: true,
@@ -483,11 +484,49 @@ try {
   }
   await phone.close();
 
+  // ============================ rate limit ============================
+  log();
+  log("## 6. Abuse limit: 10 requests per minute per client IP");
+  const LIMIT_IP = "203.0.113.9";
+  const validBody = JSON.stringify({ messages: [{ id: "u", role: "user", parts: [{ type: "text", text: "hi" }] }] });
+  const callApi = async (ip) => {
+    const ac = new AbortController();
+    const r = await fetch(`${APP}/api/chat`, { method: "POST", headers: { "x-forwarded-for": ip }, body: validBody, signal: ac.signal });
+    if (r.status === 200) await r.body.getReader().read(); // wait for the first chunk so the upstream call has really started
+    const info = { status: r.status, retryAfter: r.headers.get("retry-after"), body: r.status === 429 ? await r.text() : "" };
+    ac.abort(); // we only need the status; closing also cancels the upstream call
+    return info;
+  };
+  const upstreamBefore = upstream.length;
+  const statuses = [];
+  for (let i = 0; i < 10; i++) statuses.push((await callApi(LIMIT_IP)).status);
+  const eleventh = await callApi(LIMIT_IP);
+  await sleep(300);
+  check("limit", "first 10 requests from one IP are accepted", statuses.every((s) => s === 200), `statuses: ${statuses.join(",")}`);
+  check("limit", "11th request is answered 429 with Retry-After", eleventh.status === 429 && Number(eleventh.retryAfter) >= 1, `HTTP ${eleventh.status}, Retry-After ${eleventh.retryAfter}s, body ${eleventh.body}`);
+  check("limit", "the blocked request never reached the model", upstream.length - upstreamBefore === 10, `${upstream.length - upstreamBefore} upstream calls for 11 requests`);
+  const other = await callApi("203.0.113.10");
+  check("limit", "a different IP is not affected", other.status === 200, `HTTP ${other.status}`);
+
+  // what the visitor sees
+  const limited = await browser.newContext({ viewport: { width: 1000, height: 800 }, extraHTTPHeaders: { "x-forwarded-for": LIMIT_IP } });
+  const lp = await limited.newPage();
+  await lp.goto(`${APP}/chat`);
+  await send(lp, "Is anyone there?");
+  const alert = lp.locator("main").getByRole("alert");
+  await alert.waitFor({ timeout: 10000 });
+  const alertText = await alert.innerText();
+  await lp.screenshot({ path: `${OUT}/11-rate-limited-desktop.png` });
+  const msgKept = (await lp.locator('[role="log"]').innerText()).includes("Is anyone there?");
+  check("limit", "visitor sees a clear message, not a generic error", /too many requests/i.test(alertText), `"${alertText.replace(/\s+/g, " ").trim()}"`);
+  check("limit", "their message stays and input remains usable", msgKept && (await lp.getByLabel("Your message").isEnabled()));
+  await limited.close();
+
   // ---------------------------------------------------------------- summary
   const pass = rows.filter((r) => r.ok).length;
   log();
   log(`## Summary: ${pass}/${rows.length} checks passed`);
-  const crit = { stream: "Responses visibly stream token by token", stop: "Generation can be stopped mid-stream without breaking state", state: "Conversation state survives multiple turns", key: "API key lives server-side only", phone: "Usable at phone width" };
+  const crit = { stream: "Responses visibly stream token by token", stop: "Generation can be stopped mid-stream without breaking state", state: "Conversation state survives multiple turns", key: "API key lives server-side only", phone: "Usable at phone width", limit: "Abuse limit (429 after 10 requests/min per IP)" };
   for (const [k, title] of Object.entries(crit)) {
     const r = rows.filter((x) => x.criterion === k);
     log(`  ${r.every((x) => x.ok) ? "PASS" : "FAIL"}  ${title}  (${r.filter((x) => x.ok).length}/${r.length})`);
