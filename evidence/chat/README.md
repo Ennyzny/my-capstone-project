@@ -1,6 +1,6 @@
 # Streaming chat: evidence
 
-Real Chrome, production build (`next start`), real HTTP/SSE. The upstream model is a **local fake** that speaks Anthropic's streaming protocol, so this proves the app's streaming, stop, state, key handling and layout, not Claude's own output. The phone is an emulated viewport (375x667, touch, mobile UA), not a physical device.
+Real Chrome, production build (`next start`), real HTTP/SSE. The upstream model is a **local fake** that speaks Groq's (OpenAI-compatible) streaming protocol, so this proves the app's streaming, stop, state, key handling and layout, not the language model's own output. The phone is an emulated viewport (375x667, touch, mobile UA), not a physical device.
 
 Reproduce: see the header of [scripts/chat-evidence.mjs](../../scripts/chat-evidence.mjs). Full log: [REPORT.md](REPORT.md). Raw data: [results.json](results.json).
 
@@ -44,7 +44,7 @@ No screenshot: the proof is what was inspected. The test used a recognisable sec
 - 56 requests the browser made (URLs, headers, bodies): not found
 - 44 HTML/JS/JSON responses from the server: not found
 - 28 files in `.next/static`: not found
-- All 6 upstream calls did carry `x-api-key`, so the server used it
+- All upstream calls did carry the key in the `Authorization` header, so the server used it
 - The browser only talks to `/api/chat`; an invalid request gets HTTP 400 and never reaches the model
 
 ## 5. Usable at phone width (10/10)
@@ -73,6 +73,6 @@ The limit is in memory and per server instance, so on serverless hosting it is b
 
 ## Not covered by this evidence
 
-- A real conversation with Claude (no API key was available here).
+- A real conversation with Groq's Llama model (no Groq key was available here).
 - A physical phone, and touch-swipe scrolling (the scroll test used a mouse wheel in the emulated viewport).
 - A screen reader.

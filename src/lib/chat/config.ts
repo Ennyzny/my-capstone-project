@@ -2,8 +2,13 @@
  * Single source of truth for the chat's model, system prompt and limits.
  *
  * Pure module: no React, no Next, no secrets. The API key is never read here;
- * the Anthropic provider reads `ANTHROPIC_API_KEY` from the server environment
- * in the route handler (`src/app/api/chat/route.ts`).
+ * the Groq provider reads `GROQ_API_KEY` from the server environment in the
+ * route handler (`src/app/api/chat/route.ts`).
+ *
+ * Provider: Groq's free tier (Llama 3.3 70B, roughly 30 requests/minute and
+ * 1,000/day for the whole key, so the per-IP limit below is deliberately
+ * lower). To switch provider, change the import in the route and the model ID
+ * here; nothing else depends on it.
  *
  * Later features (e.g. FE-07) should extend this file rather than hard-code
  * model settings in the route.
@@ -11,9 +16,9 @@
 
 /**
  * Model ID. Override per environment with the server-only `CHAT_MODEL` variable
- * (read in the route handler), e.g. a cheaper model for preview deployments.
+ * (read in the route handler), e.g. another model on the same provider.
  */
-export const DEFAULT_MODEL_ID = "claude-opus-5-5";
+export const DEFAULT_MODEL_ID = "llama-3.3-70b-versatile";
 
 /**
  * System prompt, sent as `instructions` to `streamText`.
@@ -35,17 +40,6 @@ Rules:
 
 /** Hard cap on tokens generated per reply. Bounds cost and run time. */
 export const MAX_OUTPUT_TOKENS = 1024;
-
-/**
- * Anthropic-specific options passed as `providerOptions.anthropic`.
- * - `thinking`: adaptive; the summary is not shown, so the UI shows a
- *   "thinking" indicator until the first text token.
- * - `effort: "low"`: chat should answer quickly; raise for harder tasks.
- */
-export const ANTHROPIC_OPTIONS = {
-  thinking: { type: "adaptive" },
-  effort: "low",
-} as const;
 
 /** Request limits, enforced on the server by `parseChatRequest`. */
 export const LIMITS = {

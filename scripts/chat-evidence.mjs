@@ -2,9 +2,10 @@
 //
 // What is REAL: the production build (`next start`), real HTTP + SSE between
 // browser -> /api/chat -> upstream, real Chrome, real clicks/wheel scrolling.
-// What is FAKE: the upstream model. A local server speaks Anthropic's
-// streaming protocol, so the app's streaming/stop/state code is exercised end
-// to end without spending money. It proves the app plumbing, not Claude's text.
+// What is FAKE: the upstream model. A local server speaks Groq's (OpenAI-
+// compatible) streaming protocol, so the app's streaming/stop/state code is
+// exercised end to end without using any quota. It proves the app plumbing,
+// not the language model's text.
 //
 // Run:
 //   npm run build
@@ -20,7 +21,7 @@ import { chromium } from "playwright";
 const APP_PORT = 3199;
 const MOCK_PORT = 4010;
 const APP = `http://localhost:${APP_PORT}`;
-const SECRET = "sk-ant-EVIDENCE-SECRET-9f3a7c1d";
+const SECRET = "gsk_EVIDENCE-SECRET-9f3a7c1d";
 const OUT = "evidence/chat";
 mkdirSync(OUT, { recursive: true });
 
@@ -36,8 +37,7 @@ function check(criterion, name, ok, detail = "") {
 }
 
 // ---------------------------------------------------------------- fake upstream
-const upstream = []; // one entry per request the app made to "Anthropic"
-const sse = (event, data) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+const upstream = []; // one entry per request the app made to the "model API"
 
 function replyFor(messages) {
   const users = messages.filter((m) => m.role === "user");
@@ -60,7 +60,8 @@ function replyFor(messages) {
 }
 
 const mock = createServer((req, res) => {
-  if (req.method !== "POST" || !req.url.endsWith("/messages")) {
+  // Groq's API is OpenAI-compatible: POST <base>/chat/completions, SSE chunks.
+  if (req.method !== "POST" || !req.url.endsWith("/chat/completions")) {
     res.writeHead(404).end();
     return;
   }
@@ -68,14 +69,15 @@ const mock = createServer((req, res) => {
   req.on("data", (c) => (raw += c));
   req.on("end", () => {
     const body = JSON.parse(raw);
-    const tokens = replyFor(body.messages);
-    const delay = /long/i.test(JSON.stringify(body.messages.at(-1))) ? 40 : 90;
+    const convo = body.messages.filter((m) => m.role !== "system");
+    const tokens = replyFor(convo);
+    const delay = /long/i.test(JSON.stringify(convo.at(-1))) ? 40 : 90;
     const entry = {
       startedAt: Date.now(),
-      apiKey: req.headers["x-api-key"],
+      authorization: req.headers["authorization"],
       model: body.model,
-      roles: body.messages.map((m) => m.role),
-      system: typeof body.system === "string" ? body.system : JSON.stringify(body.system),
+      roles: convo.map((m) => m.role), // system prompt excluded; reported separately
+      hasSystemPrompt: body.messages[0]?.role === "system",
       maxTokens: body.max_tokens,
       sent: 0,
       total: tokens.length,
@@ -85,22 +87,20 @@ const mock = createServer((req, res) => {
     };
     upstream.push(entry);
 
+    const chunk = (delta, finish = null, extra = {}) =>
+      "data: " +
+      JSON.stringify({
+        id: "chatcmpl-evidence",
+        object: "chat.completion.chunk",
+        created: Math.floor(Date.now() / 1000),
+        model: body.model,
+        choices: [{ index: 0, delta, finish_reason: finish }],
+        ...extra,
+      }) +
+      "\n\n";
+
     res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" });
-    res.write(
-      sse("message_start", {
-        type: "message_start",
-        message: {
-          id: "msg_evidence",
-          type: "message",
-          role: "assistant",
-          model: body.model,
-          content: [],
-          stop_reason: null,
-          stop_sequence: null,
-          usage: { input_tokens: 10, output_tokens: 1 },
-        },
-      }),
-    );
+    res.write(chunk({ role: "assistant", content: "" }));
     // "Thinking" pause BEFORE the first token so the indicator is observable.
     const timers = [];
     res.on("close", () => {
@@ -110,34 +110,22 @@ const mock = createServer((req, res) => {
     });
     timers.push(
       setTimeout(() => {
-        res.write(
-          sse("content_block_start", {
-            type: "content_block_start",
-            index: 0,
-            content_block: { type: "text", text: "" },
-          }),
-        );
         tokens.forEach((t, i) => {
           timers.push(
             setTimeout(() => {
               entry.sent++;
-              res.write(
-                sse("content_block_delta", {
-                  type: "content_block_delta",
-                  index: 0,
-                  delta: { type: "text_delta", text: t },
-                }),
-              );
+              res.write(chunk({ content: t }));
               if (i === tokens.length - 1) {
-                res.write(sse("content_block_stop", { type: "content_block_stop", index: 0 }));
                 res.write(
-                  sse("message_delta", {
-                    type: "message_delta",
-                    delta: { stop_reason: "end_turn", stop_sequence: null },
-                    usage: { output_tokens: tokens.length },
+                  chunk({}, "stop", {
+                    usage: {
+                      prompt_tokens: 10,
+                      completion_tokens: tokens.length,
+                      total_tokens: 10 + tokens.length,
+                    },
                   }),
                 );
-                res.write(sse("message_stop", { type: "message_stop" }));
+                res.write("data: [DONE]\n\n");
                 entry.completed = true;
                 res.end();
               }
@@ -157,8 +145,8 @@ const app = spawn(
   {
     env: {
       ...process.env,
-      ANTHROPIC_API_KEY: SECRET,
-      ANTHROPIC_BASE_URL: `http://localhost:${MOCK_PORT}/v1`,
+      GROQ_API_KEY: SECRET,
+      GROQ_BASE_URL: `http://localhost:${MOCK_PORT}/openai/v1`,
     },
     stdio: "ignore",
   },
@@ -256,7 +244,7 @@ let browser;
 try {
   await waitForApp();
   log(`# /chat evidence run  (${new Date().toISOString()})`);
-  log(`App: next start :${APP_PORT} (production build). Upstream: local fake Anthropic server :${MOCK_PORT}.`);
+  log(`App: next start :${APP_PORT} (production build). Upstream: local fake Groq-compatible server :${MOCK_PORT}.`);
   log(`The fake upstream sends 1.2 s of "thinking" silence, then one token every 90 ms.`);
   log();
 
@@ -351,7 +339,7 @@ try {
   await waitFor(page, (s) => s.count >= 4 && !s.stopVisible && s.text.includes("received"), 15000, "second reply after stop");
   const resent = upstream[before + 1];
   check("stop", "after Stop, the next send works and completes", resent.completed, `reply: "${(await state(page)).text.slice(0, 60)}..."`);
-  check("stop", "next request carries the partial reply as history", JSON.stringify(resent.roles) === JSON.stringify(["user", "assistant", "user", "assistant", "user"]) || resent.roles.at(-1) === "user", `roles sent upstream: ${resent.roles.join(",")}`);
+  check("stop", "next request carries the partial reply as history", JSON.stringify(resent.roles) === JSON.stringify(["user", "assistant", "user", "assistant", "user"]), `roles sent upstream: ${resent.roles.join(",")}`);
   await page.screenshot({ path: `${OUT}/04-send-after-stop-desktop.png` });
 
   // ---------- 3. multiple turns + refresh ----------
@@ -388,9 +376,9 @@ try {
   const staticFiles = walk(".next/static");
   const leakedFiles = staticFiles.filter((f) => secretIn(readFileSync(f, "latin1")));
   check("key", "key is not in the built client bundle", leakedFiles.length === 0, `${staticFiles.length} files in .next/static scanned`);
-  check("key", "the server DID use the key upstream", upstream.every((u) => u.apiKey === SECRET), `all ${upstream.length} upstream calls carried x-api-key (server-side)`);
+  check("key", "the server DID use the key upstream", upstream.every((u) => u.authorization === `Bearer ${SECRET}`), `all ${upstream.length} upstream calls carried the Authorization header (server-side)`);
   const apiCall = seen.find((r) => r.url.endsWith("/api/chat"));
-  check("key", "browser talks only to /api/chat, never to the model API", seen.every((r) => !r.url.includes(`:${MOCK_PORT}`) && !r.url.includes("anthropic.com")), `browser POSTed to ${new URL(apiCall.url).pathname}`);
+  check("key", "browser talks only to /api/chat, never to the model API", seen.every((r) => !r.url.includes(`:${MOCK_PORT}`) && !r.url.includes("groq.com")), `browser POSTed to ${new URL(apiCall.url).pathname}`);
   // bad input never reaches the model
   const callsBefore = upstream.length;
   const bad = await page.evaluate(async () => {
@@ -492,14 +480,24 @@ try {
   const callApi = async (ip) => {
     const ac = new AbortController();
     const r = await fetch(`${APP}/api/chat`, { method: "POST", headers: { "x-forwarded-for": ip }, body: validBody, signal: ac.signal });
-    if (r.status === 200) await r.body.getReader().read(); // wait for the first chunk so the upstream call has really started
+    if (r.status === 200) {
+      // Wait for real text, so the upstream call has certainly started and been logged.
+      const reader = r.body.getReader();
+      const decoder = new TextDecoder();
+      let seen = "";
+      const deadline = Date.now() + 6000;
+      while (!seen.includes("text-delta") && Date.now() < deadline) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        seen += decoder.decode(value, { stream: true });
+      }
+    }
     const info = { status: r.status, retryAfter: r.headers.get("retry-after"), body: r.status === 429 ? await r.text() : "" };
     ac.abort(); // we only need the status; closing also cancels the upstream call
     return info;
   };
   const upstreamBefore = upstream.length;
-  const statuses = [];
-  for (let i = 0; i < 10; i++) statuses.push((await callApi(LIMIT_IP)).status);
+  const statuses = (await Promise.all(Array.from({ length: 10 }, () => callApi(LIMIT_IP)))).map((r) => r.status);
   const eleventh = await callApi(LIMIT_IP);
   await sleep(300);
   check("limit", "first 10 requests from one IP are accepted", statuses.every((s) => s === 200), `statuses: ${statuses.join(",")}`);
@@ -532,7 +530,7 @@ try {
     log(`  ${r.every((x) => x.ok) ? "PASS" : "FAIL"}  ${title}  (${r.filter((x) => x.ok).length}/${r.length})`);
   }
   writeFileSync(`${OUT}/REPORT.md`, "```\n" + lines.join("\n") + "\n```\n");
-  writeFileSync(`${OUT}/results.json`, JSON.stringify({ rows, upstream: upstream.map(({ apiKey, ...u }) => ({ ...u, apiKey: apiKey === SECRET ? "<secret, matched>" : apiKey })) }, null, 2));
+  writeFileSync(`${OUT}/results.json`, JSON.stringify({ rows, upstream: upstream.map(({ authorization, ...u }) => ({ ...u, authorization: authorization === `Bearer ${SECRET}` ? "<secret, matched>" : authorization })) }, null, 2));
   process.exitCode = rows.every((r) => r.ok) ? 0 : 1;
 } catch (e) {
   log(`ERROR: ${e.stack ?? e}`);

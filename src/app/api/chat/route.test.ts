@@ -9,7 +9,7 @@ vi.mock("ai", async (importOriginal) => {
   const actual = await importOriginal<typeof import("ai")>();
   return { ...actual, streamText: streamTextMock };
 });
-vi.mock("@ai-sdk/anthropic", () => ({ anthropic: (id: string) => ({ id }) }));
+vi.mock("@ai-sdk/groq", () => ({ createGroq: () => (id: string) => ({ id }) }));
 
 import { MAX_OUTPUT_TOKENS, SYSTEM_PROMPT } from "@/lib/chat/config";
 import { POST } from "./route";
@@ -33,7 +33,7 @@ const userMsg = (text: string, id = "u1") => ({
 
 describe("POST /api/chat", () => {
   beforeEach(() => {
-    vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
+    vi.stubEnv("GROQ_API_KEY", "test-key");
     streamTextMock.mockClear();
   });
   afterEach(() => {
@@ -41,7 +41,7 @@ describe("POST /api/chat", () => {
   });
 
   it("returns 503 without calling the model when the key is missing", async () => {
-    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    vi.stubEnv("GROQ_API_KEY", "");
     const res = await post({ messages: [userMsg("hi")] });
     expect(res.status).toBe(503);
     expect(streamTextMock).not.toHaveBeenCalled();

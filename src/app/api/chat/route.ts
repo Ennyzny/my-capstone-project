@@ -1,4 +1,4 @@
-import { anthropic } from "@ai-sdk/anthropic";
+import { createGroq } from "@ai-sdk/groq";
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
@@ -6,7 +6,6 @@ import {
   toUIMessageStream,
 } from "ai";
 import {
-  ANTHROPIC_OPTIONS,
   DEFAULT_MODEL_ID,
   LIMITS,
   MAX_OUTPUT_TOKENS,
@@ -14,6 +13,9 @@ import {
 } from "@/lib/chat/config";
 import { clientKey, createRateLimiter } from "@/lib/chat/rate-limit";
 import { parseChatRequest } from "@/lib/chat/validation";
+
+// `baseURL` is only for tests and proxies; unset means Groq's own endpoint.
+const groq = createGroq({ baseURL: process.env.GROQ_BASE_URL || undefined });
 
 // A reply is cut off when the request reaches this limit (seconds).
 export const maxDuration = 60;
@@ -31,8 +33,8 @@ function json(error: string, status: number, headers?: HeadersInit) {
 
 export async function POST(req: Request) {
   // The key stays on the server: it is read from the environment by the
-  // Anthropic provider and never sent to, or bundled for, the browser.
-  if (!process.env.ANTHROPIC_API_KEY) {
+  // Groq provider and never sent to, or bundled for, the browser.
+  if (!process.env.GROQ_API_KEY) {
     return json("The chat is not configured.", 503);
   }
 
@@ -58,11 +60,10 @@ export async function POST(req: Request) {
   if (!parsed.ok) return json(parsed.error, 400);
 
   const result = streamText({
-    model: anthropic(process.env.CHAT_MODEL || DEFAULT_MODEL_ID),
+    model: groq(process.env.CHAT_MODEL || DEFAULT_MODEL_ID),
     instructions: SYSTEM_PROMPT,
     messages: await convertToModelMessages(parsed.messages),
     maxOutputTokens: MAX_OUTPUT_TOKENS,
-    providerOptions: { anthropic: ANTHROPIC_OPTIONS },
     // "Stop" in the browser aborts the fetch; this cancels the upstream call too.
     abortSignal: req.signal,
   });
