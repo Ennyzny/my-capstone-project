@@ -171,6 +171,7 @@ describe("Chat", () => {
       STORAGE_KEY,
       JSON.stringify([
         { id: "1", role: "user", parts: [{ type: "text", text: "Earlier question" }] },
+        { id: "2", role: "assistant", parts: [{ type: "text", text: "Earlier answer" }] },
       ]),
     );
     installFetch();

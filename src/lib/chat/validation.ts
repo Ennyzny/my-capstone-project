@@ -1,8 +1,8 @@
-import type { UIMessage } from "ai";
 import { LIMITS } from "./config";
+import type { ChatUIMessage } from "./tools";
 
 export type ChatRequestResult =
-  | { ok: true; messages: UIMessage[] }
+  | { ok: true; messages: ChatUIMessage[] }
   | { ok: false; error: string };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -33,7 +33,7 @@ export function parseChatRequest(body: unknown): ChatRequestResult {
     };
   }
 
-  const messages: UIMessage[] = [];
+  const messages: ChatUIMessage[] = [];
   for (const raw of body.messages) {
     if (!isRecord(raw) || (raw.role !== "user" && raw.role !== "assistant")) {
       return { ok: false, error: "Invalid message." };

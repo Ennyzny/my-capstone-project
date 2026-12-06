@@ -1,4 +1,4 @@
-import type { UIMessage } from "ai";
+import type { ChatUIMessage } from "./tools";
 import { parseChatRequest } from "./validation";
 
 /** localStorage key. Bump the suffix if the stored shape ever changes. */
@@ -12,7 +12,7 @@ export const STORAGE_KEY = "ekotrstika-chat-v1";
  * refreshed after a reply), so a user message is appended temporarily to
  * satisfy the "last message is from the user" rule, then removed again.
  */
-export function parseStoredMessages(raw: string | null): UIMessage[] {
+export function parseStoredMessages(raw: string | null): ChatUIMessage[] {
   if (!raw) return [];
   let data: unknown;
   try {
