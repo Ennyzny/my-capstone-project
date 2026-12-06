@@ -9,11 +9,13 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { GREETING, LIMITS, STARTER_PROMPTS } from "@/lib/chat/config";
-import { describeChatError } from "@/lib/chat/errors";
+import { GREETING, LIMITS, SLOW_REPLY_MS, STARTER_PROMPTS } from "@/lib/chat/config";
+import { UNANSWERED, classifyChatError } from "@/lib/chat/errors";
 import { nextPinned } from "@/lib/chat/scroll";
 import { STORAGE_KEY, parseStoredMessages } from "@/lib/chat/storage";
 import type { ChatUIMessage } from "@/lib/chat/tools";
+import { ChatError } from "./ChatError";
+import { PANEL_FRAME, ChatSkeleton } from "./ChatSkeleton";
 import { LeadScoreCard } from "./LeadScoreCard";
 import { Markdown } from "./Markdown";
 
@@ -35,6 +37,47 @@ function ThinkingDots() {
       ))}
     </span>
   );
+}
+
+/**
+ * Mounted only while a reply is pending, so its timer starts and resets with
+ * the wait itself. After a while it tells the visitor the wait is not a freeze.
+ */
+function SlowNotice() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setSlow(true), SLOW_REPLY_MS);
+    return () => clearTimeout(id);
+  }, []);
+  if (!slow) return null;
+  return (
+    <p
+      role="status"
+      className="mt-1 pl-1 text-xs text-ink-muted motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300"
+    >
+      Taking longer than usual. You can wait, or press Stop and try again.
+    </p>
+  );
+}
+
+/**
+ * Keeps `--vvh` equal to the visual viewport's height. On iOS Safari the
+ * on-screen keyboard shrinks the visual viewport but not `100dvh`, which would
+ * leave the pinned input hidden behind the keyboard.
+ */
+function useVisualViewportHeight() {
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const root = document.documentElement;
+    const update = () => root.style.setProperty("--vvh", `${vv.height}px`);
+    update();
+    vv.addEventListener("resize", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      root.style.removeProperty("--vvh");
+    };
+  }, []);
 }
 
 function Bubble({
@@ -86,6 +129,7 @@ function ChatPanel({ initialMessages }: { initialMessages: ChatUIMessage[] }) {
     });
 
   const busy = status === "submitted" || status === "streaming";
+  useVisualViewportHeight();
 
   // ---- scrolling: pin to bottom only while the user is at the bottom ----
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -117,7 +161,7 @@ function ChatPanel({ initialMessages }: { initialMessages: ChatUIMessage[] }) {
   // Runs after every render that changed content (each streamed token).
   useLayoutEffect(() => {
     if (pinnedRef.current) scrollToBottom();
-  }, [messages, status, scrollToBottom]);
+  }, [messages, status, error, scrollToBottom]);
 
   // ---- persistence: not per token, only when a turn settles ----
   useEffect(() => {
@@ -166,8 +210,33 @@ function ChatPanel({ initialMessages }: { initialMessages: ChatUIMessage[] }) {
   const replyHasText = last?.role === "assistant" && textOf(last).length > 0;
   const showDots = busy && !replyHasText;
 
+  const lastUserMessage = [...messages].reverse().find((m) => m.role === "user");
+  const failedMessage = lastUserMessage ? textOf(lastUserMessage) : undefined;
+  const hasToolPart = last?.parts.some((p) => p.type === "tool-scoreLead") ?? false;
+  // Not busy, no error, yet nothing to read: the reply never came (an empty
+  // model reply, a stop before the first word, a refresh after a failure).
+  const unanswered =
+    !busy &&
+    !error &&
+    last !== undefined &&
+    (last.role === "user" ||
+      (last.role === "assistant" && textOf(last).length === 0 && !hasToolPart));
+  const errorInfo = error
+    ? classifyChatError(error, { hadPartialReply: replyHasText })
+    : unanswered
+      ? UNANSWERED
+      : null;
+
+  // One path for every retry: only the failed turn is sent again, and a second
+  // click while a request is already running does nothing.
+  const retry = () => {
+    if (busy) return;
+    clearError();
+    void regenerate();
+  };
+
   return (
-    <div className="flex h-[calc(100dvh-11rem)] min-h-80 flex-col overflow-hidden rounded-xl border border-line bg-surface sm:h-[calc(100dvh-9rem)]">
+    <div className={PANEL_FRAME}>
       <div className="flex items-center justify-between border-b border-line px-4 py-2">
         <h2 className="text-sm font-medium text-ink-muted">Shop assistant</h2>
         <button
@@ -239,19 +308,19 @@ function ChatPanel({ initialMessages }: { initialMessages: ChatUIMessage[] }) {
                         key={part.toolCallId}
                         part={part}
                         retryDisabled={busy}
-                        onRetry={() => {
-                          clearError();
-                          void regenerate();
-                        }}
+                        onRetry={retry}
                       />
                     );
                   }
                   return null;
                 })}
                 {isLast && showDots && !hasText ? (
-                  <Bubble key="dots" role="assistant">
-                    <ThinkingDots />
-                  </Bubble>
+                  <>
+                    <Bubble key="dots" role="assistant">
+                      <ThinkingDots />
+                    </Bubble>
+                    <SlowNotice />
+                  </>
                 ) : null}
                 {stoppedIds.has(message.id) && (
                   <p className="mt-1 pl-1 text-xs text-ink-muted">Stopped</p>
@@ -265,26 +334,12 @@ function ChatPanel({ initialMessages }: { initialMessages: ChatUIMessage[] }) {
               <Bubble key="dots" role="assistant">
                 <ThinkingDots />
               </Bubble>
+              <SlowNotice />
             </div>
           )}
 
-          {error && (
-            <div
-              role="alert"
-              className="flex flex-wrap items-center gap-3 rounded-lg border border-danger px-3 py-2 text-sm text-danger"
-            >
-              <span>{describeChatError(error)}</span>
-              <button
-                type="button"
-                onClick={() => {
-                  clearError();
-                  void regenerate();
-                }}
-                className="min-h-11 rounded-md px-3 font-medium underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
-              >
-                Try again
-              </button>
-            </div>
+          {errorInfo && (
+            <ChatError info={errorInfo} failedMessage={failedMessage} onRetry={retry} />
           )}
         </div>
 
@@ -379,12 +434,7 @@ export function Chat() {
     () => false,
   );
   if (!mounted) {
-    return (
-      <div
-        className="h-[calc(100dvh-11rem)] min-h-80 rounded-xl border border-line bg-surface-muted sm:h-[calc(100dvh-9rem)]"
-        aria-hidden="true"
-      />
-    );
+    return <ChatSkeleton />;
   }
   return <RestoredChat />;
 }

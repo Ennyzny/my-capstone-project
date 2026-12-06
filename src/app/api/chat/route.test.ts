@@ -73,12 +73,51 @@ describe("POST /api/chat", () => {
 
     const blocked = await post(body, undefined, "192.0.2.50");
     expect(blocked.status).toBe(429);
-    expect(Number(blocked.headers.get("retry-after"))).toBeGreaterThanOrEqual(1);
-    expect((await blocked.json()).error).toMatch(/too many requests/i);
+    const wait = Number(blocked.headers.get("retry-after"));
+    expect(wait).toBeGreaterThanOrEqual(1);
+    const json = await blocked.json();
+    expect(json.error).toMatch(/too many requests/i);
+    // The browser cannot read headers through useChat's error, so the body repeats the wait.
+    expect(json.retryAfterSeconds).toBe(wait);
     expect(streamTextMock).toHaveBeenCalledTimes(10);
 
     // another client is unaffected
     expect((await post(body, undefined, "192.0.2.51")).status).toBe(200);
+  });
+
+  it("answers a failure before the stream starts with JSON, not an empty 500", async () => {
+    streamTextMock.mockImplementationOnce(() => {
+      throw new Error("boom at /srv/app.js with gsk_SECRETKEY123");
+    });
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await post({ messages: [userMsg("hi")] });
+    expect(res.status).toBe(500);
+    expect(res.headers.get("content-type")).toContain("application/json");
+    const text = await res.text();
+    expect(text).not.toContain("boom");
+    expect(text).not.toContain("gsk_");
+    expect(JSON.stringify(spy.mock.calls)).not.toContain("SECRETKEY123");
+    spy.mockRestore();
+  });
+
+  it("a model stream that breaks mid-reply ends with an error part, not a dropped response", async () => {
+    streamTextMock.mockImplementationOnce(() => ({
+      stream: new ReadableStream({
+        pull() {
+          throw new Error("socket hang up gsk_SECRETKEY123");
+        },
+      }),
+    }));
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await post({ messages: [userMsg("hi")] });
+    expect(res.status).toBe(200);
+    const text = await res.text(); // resolves: the body ends cleanly
+    expect(text).toContain('"type":"error"');
+    expect(text).toContain("Something went wrong. Please try again.");
+    expect(text).not.toContain("socket hang up");
+    expect(JSON.stringify(spy.mock.calls)).not.toContain("SECRETKEY123");
+    expect(spy).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
   });
 
   it("never puts the API key in a response", async () => {

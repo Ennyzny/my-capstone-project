@@ -92,3 +92,6 @@ export const STARTER_PROMPTS = [
   "What can you make from reed?",
   "I'm buying for a small café",
 ] as const;
+
+/** After this long with no reply text, the UI says the wait is longer than usual. */
+export const SLOW_REPLY_MS = 8000;
