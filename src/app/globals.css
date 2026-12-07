@@ -115,6 +115,13 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* One visible focus ring for every keyboard stop that has no style of its own.
+   --brand is 6.5:1 on the light surface and 9:1 on the dark one (WCAG 1.4.11 needs 3:1). */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
 body {
   background: var(--surface);
   color: var(--ink);

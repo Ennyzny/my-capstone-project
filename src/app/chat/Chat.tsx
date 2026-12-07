@@ -254,6 +254,8 @@ function ChatPanel({ initialMessages }: { initialMessages: ChatUIMessage[] }) {
           ref={scrollRef}
           onScroll={onScroll}
           role="log"
+          aria-live="polite"
+          aria-relevant="additions"
           aria-label="Conversation"
           aria-busy={busy}
           tabIndex={0}
@@ -354,12 +356,18 @@ function ChatPanel({ initialMessages }: { initialMessages: ChatUIMessage[] }) {
         )}
       </div>
 
+      {/* The log above is aria-busy while tokens arrive, so a screen reader hears the
+          finished reply once, not every token. This region says what is happening. */}
       <p role="status" className="sr-only">
         {status === "submitted"
           ? "Assistant is thinking"
           : status === "streaming"
             ? "Assistant is replying"
-            : ""}
+            : last?.role === "assistant" && stoppedIds.has(last.id)
+              ? "Reply stopped"
+              : last?.role === "assistant" && textOf(last).length > 0
+                ? "Reply complete"
+                : ""}
       </p>
 
       <form
@@ -387,6 +395,11 @@ function ChatPanel({ initialMessages }: { initialMessages: ChatUIMessage[] }) {
                 e.preventDefault();
                 send(input);
               }
+              // Keyboard shortcut for Stop, so it works without leaving the field.
+              if (e.key === "Escape" && busy) {
+                e.preventDefault();
+                handleStop();
+              }
             }}
             // 16px (text-base) stops iOS Safari zooming the page on focus.
             className="max-h-32 min-h-11 flex-1 resize-none rounded-lg border border-line bg-surface px-3 py-2.5 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand [field-sizing:content]"
@@ -411,7 +424,7 @@ function ChatPanel({ initialMessages }: { initialMessages: ChatUIMessage[] }) {
           )}
         </div>
         <p className="mt-1 text-xs text-ink-muted">
-          Enter to send, Shift+Enter for a new line.
+          Enter to send, Shift+Enter for a new line{busy ? ", Esc to stop" : ""}.
           {input.length > LIMITS.maxUserChars * 0.9 &&
             ` ${input.length}/${LIMITS.maxUserChars}`}
         </p>

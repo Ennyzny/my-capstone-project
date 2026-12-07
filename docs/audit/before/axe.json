@@ -1,0 +1,188 @@
+[
+  {
+    "path": "/",
+    "scheme": "light",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/products",
+    "scheme": "light",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/about",
+    "scheme": "light",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/contact",
+    "scheme": "light",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/chat",
+    "scheme": "light",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/viewer",
+    "scheme": "light",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/health",
+    "scheme": "light",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/",
+    "scheme": "light",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/products",
+    "scheme": "light",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/about",
+    "scheme": "light",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/contact",
+    "scheme": "light",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/chat",
+    "scheme": "light",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/viewer",
+    "scheme": "light",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/health",
+    "scheme": "light",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/",
+    "scheme": "dark",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/products",
+    "scheme": "dark",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/about",
+    "scheme": "dark",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/contact",
+    "scheme": "dark",
+    "size": "375",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          "<p class=\"mt-2 text-zinc-600 dark:text-zinc-400\">All fields are required.</p>"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/chat",
+    "scheme": "dark",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/viewer",
+    "scheme": "dark",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/health",
+    "scheme": "dark",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/",
+    "scheme": "dark",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/products",
+    "scheme": "dark",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/about",
+    "scheme": "dark",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/contact",
+    "scheme": "dark",
+    "size": "1280",
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          "<p class=\"mt-2 text-zinc-600 dark:text-zinc-400\">All fields are required.</p>"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "/chat",
+    "scheme": "dark",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/viewer",
+    "scheme": "dark",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/health",
+    "scheme": "dark",
+    "size": "1280",
+    "violations": []
+  }
+]

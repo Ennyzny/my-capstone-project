@@ -1,0 +1,57 @@
+
+== /
+ 1. <a> "Skip to main content" focus-indicator=yes (2px solid)
+ 2. <a> "EkoTrstika" focus-indicator=yes (2px solid)
+ 3. <a> "Home" focus-indicator=yes (2px solid)
+ 4. <a> "Products" focus-indicator=yes (2px solid)
+ 5. <a> "About" focus-indicator=yes (2px solid)
+ 6. <a> "Contact" focus-indicator=yes (2px solid)
+ 7. <a> "Chat" focus-indicator=yes (2px solid)
+ 8. <a> "3D" focus-indicator=yes (2px solid)
+ 9. <a> "Health" focus-indicator=yes (2px solid)
+10. <a> "See products" focus-indicator=yes (2px solid)
+11. <a> "Contact us" focus-indicator=yes (2px solid)
+
+== /products
+ 1. <a> "Skip to main content" focus-indicator=yes (2px solid)
+ 2. <a> "EkoTrstika" focus-indicator=yes (2px solid)
+ 3. <a> "Home" focus-indicator=yes (2px solid)
+ 4. <a> "Products" focus-indicator=yes (2px solid)
+ 5. <a> "About" focus-indicator=yes (2px solid)
+ 6. <a> "Contact" focus-indicator=yes (2px solid)
+ 7. <a> "Chat" focus-indicator=yes (2px solid)
+ 8. <a> "3D" focus-indicator=yes (2px solid)
+ 9. <a> "Health" focus-indicator=yes (2px solid)
+10. <a> "Ask the assistant" focus-indicator=yes (2px solid)
+
+== /contact
+ 1. <a> "Skip to main content" focus-indicator=yes (2px solid)
+ 2. <a> "EkoTrstika" focus-indicator=yes (2px solid)
+ 3. <a> "Home" focus-indicator=yes (2px solid)
+ 4. <a> "Products" focus-indicator=yes (2px solid)
+ 5. <a> "About" focus-indicator=yes (2px solid)
+ 6. <a> "Contact" focus-indicator=yes (2px solid)
+ 7. <a> "Chat" focus-indicator=yes (2px solid)
+ 8. <a> "3D" focus-indicator=yes (2px solid)
+ 9. <a> "Health" focus-indicator=yes (2px solid)
+10. <input> "name" focus-indicator=yes (2px solid)
+11. <input> "email" focus-indicator=yes (2px solid)
+12. <textarea> "message" focus-indicator=yes (2px solid)
+13. <button> "Send message" focus-indicator=yes (2px solid)
+
+contact: after empty submit by keyboard, focus = {"tag":"input","name":"name","visibleFocus":true,"outline":"2px solid"}
+
+chat: reached /chat with keyboard only (Tab to 'Chat' link + Enter)
+
+== /chat
+ 1. <a> "Skip to main content" focus-indicator=yes (2px solid)
+ 2. <a> "EkoTrstika" focus-indicator=yes (2px solid)
+ 3. <a> "Home" focus-indicator=yes (2px solid)
+ 4. <a> "Products" focus-indicator=yes (2px solid)
+ 5. <a> "About" focus-indicator=yes (2px solid)
+ 6. <a> "Contact" focus-indicator=yes (2px solid)
+ 7. <a> "Chat" focus-indicator=yes (2px solid)
+ 8. <a> "3D" focus-indicator=yes (2px solid)
+after Enter, status region: "Assistant is replying"
+next Tab stop while/after streaming: {"tag":"button","name":"■ Stop\ngenerating","visibleFocus":true,"outline":"2px solid"}
+reply:  reed?  Assistant:  Reed makes baskets, mats and storage boxes. What are you shopping for?

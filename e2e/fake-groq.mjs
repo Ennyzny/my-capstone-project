@@ -5,6 +5,7 @@
 // Behaviour (decided from the last message in the conversation):
 //   - last message is a tool result -> streams a short closing answer
 //   - visitor's text mentions "order" -> calls scoreLead, then answers
+//   - visitor's text mentions "slow"  -> streams one word every 400 ms (time to press Stop)
 //   - anything else                   -> streams a plain text reply
 import { createServer } from "node:http";
 
@@ -55,10 +56,10 @@ const server = createServer((req, res) => {
         res.write("data: [DONE]\n\n");
         res.end();
       });
-    const streamText = (text) => {
+    const streamText = (text, gap = 30) => {
       const words = text.split(/(?<= )/);
-      words.forEach((w, i) => at(50 + i * 30, () => res.write(chunk({ content: w }))));
-      finish("stop", 50 + words.length * 30 + 30);
+      words.forEach((w, i) => at(50 + i * gap, () => res.write(chunk({ content: w }))));
+      finish("stop", 50 + words.length * gap + 30);
     };
 
     if (last?.role === "tool") {
@@ -93,6 +94,11 @@ const server = createServer((req, res) => {
         ),
       );
       finish("tool_calls", 100 + pieces.length * 40 + 30);
+      return;
+    }
+
+    if (/slow/i.test(lastUser)) {
+      streamText("Reed is cut in winter, dried for weeks, then woven by hand into baskets, mats and storage boxes that last for years.", 400);
       return;
     }
 
