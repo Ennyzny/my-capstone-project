@@ -26,8 +26,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-4 focus:py-3 focus:font-medium focus:text-brand-ink"
+        >
+          Skip to main content
+        </a>
         <SiteHeader />
-        <div className="flex flex-1 flex-col">{children}</div>
+        {/* Target of the skip link. tabIndex -1: focusable by script, not a Tab stop. */}
+        <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+          {children}
+        </div>
         <SiteFooter />
       </body>
     </html>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo } from "react";
+import { Suspense, useEffect, useMemo, useRef, type ComponentRef, type RefObject } from "react";
 import { Canvas, useThree, type ThreeEvent } from "@react-three/fiber";
 import {
   ContactShadows,
@@ -24,6 +24,45 @@ import { getPreset } from "@/lib/viewer/presets";
 import { ModelBoundary } from "./ModelBoundary";
 
 const TARGET_SIZE = 2;
+type OrbitHandle = ComponentRef<typeof OrbitControls>;
+const KEY_STEP = 0.2; // radians per arrow press
+
+/**
+ * The canvas is a Tab stop with an accessible name, and the arrow keys orbit it
+ * (+ / - zoom), so the scene is not mouse-only (WCAG 2.1.1).
+ */
+function KeyboardOrbit({ controls }: { controls: RefObject<OrbitHandle | null> }) {
+  const gl = useThree((s) => s.gl);
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    const el = gl.domElement;
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("role", "img");
+    el.setAttribute(
+      "aria-label",
+      "3D model of the product. Use the arrow keys to rotate it and plus or minus to zoom.",
+    );
+    const onKey = (e: KeyboardEvent) => {
+      const c = controls.current;
+      if (!c) return;
+      let handled = true;
+      if (e.key === "ArrowLeft") c.setAzimuthalAngle(c.getAzimuthalAngle() - KEY_STEP);
+      else if (e.key === "ArrowRight") c.setAzimuthalAngle(c.getAzimuthalAngle() + KEY_STEP);
+      else if (e.key === "ArrowUp") c.setPolarAngle(c.getPolarAngle() - KEY_STEP);
+      else if (e.key === "ArrowDown") c.setPolarAngle(c.getPolarAngle() + KEY_STEP);
+      else if (e.key === "+" || e.key === "=") c.object.position.multiplyScalar(0.9);
+      else if (e.key === "-") c.object.position.multiplyScalar(1.1);
+      else handled = false;
+      if (!handled) return;
+      e.preventDefault();
+      c.update();
+      invalidate();
+    };
+    el.addEventListener("keydown", onKey);
+    return () => el.removeEventListener("keydown", onKey);
+  }, [gl, controls, invalidate]);
+  return null;
+}
 const SELECT_GLOW = new Color("#3f9b52");
 const NO_GLOW = new Color("#000000");
 
@@ -184,6 +223,7 @@ export type SceneProps = {
 
 export default function Scene(props: SceneProps) {
   const preset = getPreset(props.envId);
+  const orbit = useRef<OrbitHandle>(null);
   // Render only when something changes, unless it is auto-rotating, and not at
   // all while the canvas is off screen.
   const frameloop = !props.inView
@@ -236,7 +276,9 @@ export default function Scene(props: SceneProps) {
               onSelect={props.onSelect}
             />
           </Suspense>
+          <KeyboardOrbit controls={orbit} />
           <OrbitControls
+            ref={orbit}
             makeDefault
             enablePan={false}
             enableDamping
