@@ -1,0 +1,10 @@
+JS transferred (gzip, over the wire):
+  /                248.5 KB
+  /viewer, poster  248.5 KB (reduced motion: no three.js)
+  /viewer, 3D      540.0 KB
+  model reed-vase.glb 53.8 KB
+  other requests to third parties: 0
+Time to scene ready (software GL): 1804 ms
+Draw calls in 3 s, auto-rotating: 528 ( 176 /s incl. several per frame )
+Draw calls in 3 s, idle: 0
+Page rAF rate while idle: 60 fps (page itself is not blocked)
