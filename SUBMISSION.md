@@ -128,3 +128,30 @@ Taken from the Vercel preview with headless Chrome. The 375px shots load the pag
 | About | [about-375](docs/screenshots/about-375.png) | [about-1280](docs/screenshots/about-1280.png) |
 | Contact | [contact-375](docs/screenshots/contact-375.png) | [contact-1280](docs/screenshots/contact-1280.png) |
 | Health | [health-375](docs/screenshots/health-375.png) (still shows "Checking...", the capture did not wait for the streamed data) | [health-1280](docs/screenshots/health-1280.png) (shows fetched data) |
+
+## Task: 3D viewer
+
+Live: https://my-capstone-project-alpha-jet.vercel.app/viewer. Full description, perf note and "with more time" are in the README section "3D viewer". Evidence (screenshots, perf output) is in `evidence/viewer/`.
+
+### Prompts used
+Quoted as sent (messages to Claude Code are in Bosnian).
+- The pasted brief: "Ship one interactive 3D experience in the browser... At least one meaningful interaction beyond orbiting... Loads responsibly: model compressed or kept small, canvas lazy-loaded, a static fallback for reduced-motion or low-power contexts... Usable on mobile... Run it through the FE-10 lens once..."
+- "kada zavrsis task i uradis sve obavezno mi posalji ili reci gdje se nalazi ovo za deliverables"
+- "merge-uj PR u main", then "daj mi screenove koje cu priloziti kao dokaze i daj ovaj readme file", then "sta jos fali za predaju".
+
+### How AI assisted
+Claude Code chose the design (a reed vase viewer tied to the shop, custom accessible panel instead of leva to keep the bundle small), generated the default model with a script, wrote the scene, the pure logic with tests, the Playwright tests, the measurement script and the README. It ran lint, `tsc`, build, unit tests and e2e before pushing, and checked the live URL.
+
+### Manual improvements and corrections
+- **Bug found by the e2e tests and fixed:** when a model failed to load, the scene showed "graphics context was lost". React Three Fiber forces a context loss on purpose when it removes a canvas, and the handler treated that as a real loss. It now ignores a canvas that is no longer on the page.
+- **A measurement artefact I questioned:** the first idle measurement showed 196 draw calls in 3 s. It was damping still settling after auto-rotate stopped; after waiting, idle is 0. The script now waits.
+- Mutation checks: I broke the fit scale, the file size limit and the low-memory threshold once each and confirmed the tests fail.
+- TODO (mine to fill in): what I reviewed, changed or decided by hand, and a check on a real phone. Mobile is not yet confirmed on a physical device; only desktop Chromium was tested.
+
+### Evaluation checklist
+- [x] Real 3D scene (React Three Fiber), deployed, live URL above.
+- [x] Interaction beyond orbiting: click a part to restyle it, environment presets, drag-and-drop `.glb`.
+- [x] Lazy-loaded canvas, 53.8 KB gzipped model, static poster for reduced motion, Data Saver, slow network, low memory or no WebGL.
+- [x] FE-10 lens run once: +291.5 KB gzip JS only when the scene loads, 0 frames when idle, no third-party requests locally.
+- [x] Lint, `tsc`, build, 344 unit tests and 6 Playwright tests pass; CI green.
+- [ ] Touch and frame rate on a real phone: not confirmed.

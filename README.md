@@ -71,7 +71,7 @@ Known limits: a reloaded chat shows the assistant's text but not the cards, beca
 
 ## 3D viewer
 
-Route: [/viewer](src/app/viewer/page.tsx). Live: https://my-capstone-project-alpha-jet.vercel.app/viewer (production, after merge to `main`).
+Route: [/viewer](src/app/viewer/page.tsx). Live: https://my-capstone-project-alpha-jet.vercel.app/viewer (production).
 
 ### What I built
 
