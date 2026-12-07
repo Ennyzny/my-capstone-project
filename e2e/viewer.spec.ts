@@ -24,18 +24,21 @@ async function stopSpin(page: Page) {
 test("the default model loads, and changing a material changes the picture", async ({
   page,
 }) => {
+  // Three full-page/canvas screenshots with software WebGL: on a slow CI runner the
+  // default 30 s was not enough (flaky timeouts), so give this test room.
+  test.setTimeout(120_000);
   const stage = await openViewer(page);
   await expect(page.getByTestId("model-name")).toContainText("reed-vase.glb");
   await stopSpin(page);
 
-  const before = await stage.screenshot();
+  const before = await stage.screenshot({ timeout: 60_000 });
   await page.screenshot({ path: "evidence/viewer/default.png" });
 
   await page.getByLabel("Part").selectOption({ label: "Reed body" });
   await page.getByLabel("Colour").fill("#2f6bd0");
   await page.getByLabel("Metalness").fill("0.8");
   await page.waitForTimeout(500);
-  const after = await stage.screenshot();
+  const after = await stage.screenshot({ timeout: 60_000 });
   expect(after.equals(before)).toBe(false);
   await page.screenshot({ path: "evidence/viewer/configured.png" });
 
