@@ -1,0 +1,130 @@
+{
+  "chromium-desktop": {
+    "state": "running",
+    "dpr": {
+      "devicePixelRatio": 1,
+      "bufferToCssRatio": 0.6,
+      "capOk": true
+    },
+    "contrast": {
+      "max": 0.15918487089477829,
+      "mean": 0.027954440876680333,
+      "whiteTextRatioAtBrightestPixel": 5.02,
+      "passesAA": true
+    },
+    "mouseLean": {
+      "meanChannelDiff": 12.042
+    },
+    "fpsWhileVisible": 61,
+    "hiddenTab": {
+      "state": "paused",
+      "framesIn1s": 0
+    },
+    "resumed": "running",
+    "consoleErrors": [],
+    "reducedMotion": {
+      "state": "static",
+      "framesIn1_5s": 0
+    },
+    "noWebGL": {
+      "state": "fallback",
+      "headlineVisible": true
+    }
+  },
+  "chromium-iphone": {
+    "state": "running",
+    "dpr": {
+      "devicePixelRatio": 3,
+      "bufferToCssRatio": 0.9,
+      "capOk": true
+    },
+    "contrast": {
+      "max": 0.10230537590379725,
+      "mean": 0.022329391294720786,
+      "whiteTextRatioAtBrightestPixel": 6.89,
+      "passesAA": true
+    },
+    "mouseLean": {
+      "meanChannelDiff": 5.831
+    },
+    "fpsWhileVisible": 61,
+    "hiddenTab": {
+      "state": "paused",
+      "framesIn1s": 0
+    },
+    "resumed": "running",
+    "consoleErrors": [],
+    "reducedMotion": {
+      "state": "static",
+      "framesIn1_5s": 0
+    },
+    "noWebGL": {
+      "state": "fallback",
+      "headlineVisible": true
+    }
+  },
+  "webkit-desktop-safari": {
+    "state": "running",
+    "dpr": {
+      "devicePixelRatio": 1,
+      "bufferToCssRatio": 0.6,
+      "capOk": true
+    },
+    "contrast": {
+      "max": 0.160794571485234,
+      "mean": 0.02787816060973691,
+      "whiteTextRatioAtBrightestPixel": 4.98,
+      "passesAA": true
+    },
+    "mouseLean": {
+      "meanChannelDiff": 11.887
+    },
+    "fpsWhileVisible": 43,
+    "hiddenTab": {
+      "state": "paused",
+      "framesIn1s": 0
+    },
+    "resumed": "running",
+    "consoleErrors": [],
+    "reducedMotion": {
+      "state": "static",
+      "framesIn1_5s": 0
+    },
+    "noWebGL": {
+      "state": "fallback",
+      "headlineVisible": true
+    }
+  },
+  "webkit-iphone-mobile-safari": {
+    "state": "running",
+    "dpr": {
+      "devicePixelRatio": 3,
+      "bufferToCssRatio": 0.9,
+      "capOk": true
+    },
+    "contrast": {
+      "max": 0.08527659291162272,
+      "mean": 0.021570470566548886,
+      "whiteTextRatioAtBrightestPixel": 7.76,
+      "passesAA": true
+    },
+    "mouseLean": {
+      "meanChannelDiff": 5.421
+    },
+    "fpsWhileVisible": 23,
+    "hiddenTab": {
+      "state": "paused",
+      "framesIn1s": 0
+    },
+    "resumed": "running",
+    "consoleErrors": [],
+    "reducedMotion": {
+      "state": "static",
+      "framesIn1_5s": 0
+    },
+    "noWebGL": {
+      "state": "fallback",
+      "headlineVisible": true
+    }
+  }
+}

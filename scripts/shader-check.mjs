@@ -6,7 +6,7 @@ import { chromium, webkit, devices } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const base = process.argv[2] ?? "http://localhost:3199";
-const out = "evidence/shader";
+const out = process.env.OUT ?? "evidence/shader";
 mkdirSync(out, { recursive: true });
 const results = {};
 const swiftshader = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
@@ -68,7 +68,10 @@ async function run(name, browserType, contextOptions, launch = {}) {
     await copy.evaluate((e) => (e.style.visibility = "hidden"));
     await page.mouse.move(100, 100);
     await page.waitForTimeout(1200);
-    const bgA = await hero.screenshot();
+    // Left 70% only: the copy lives there, and it keeps host overlays (e.g. the Vercel preview toolbar on the right edge) out of the measurement.
+    const box = await hero.boundingBox();
+    const clip = { x: box.x, y: box.y, width: box.width * 0.7, height: box.height };
+    const bgA = await page.screenshot({ clip });
     r.contrast = await luminance(page, bgA);
     r.contrast.whiteTextRatioAtBrightestPixel = +contrastWhite(r.contrast.max).toFixed(2);
     r.contrast.passesAA = r.contrast.whiteTextRatioAtBrightestPixel >= 4.5;
@@ -76,7 +79,7 @@ async function run(name, browserType, contextOptions, launch = {}) {
     // Mouse lean: moving the cursor to the other side changes the picture.
     await page.mouse.move(900, 500);
     await page.waitForTimeout(1500);
-    const bgB = await hero.screenshot();
+    const bgB = await page.screenshot({ clip });
     r.mouseLean = { meanChannelDiff: +(await diffMean(page, bgA, bgB)).toFixed(3) };
     await copy.evaluate((e) => (e.style.visibility = ""));
 

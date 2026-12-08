@@ -39,3 +39,17 @@ Other browsers: `webkit-desktop-safari-*` and `chromium-iphone-*` in this folder
 `npm run lint` (0 errors, 1 old warning in scripts/resilience-check.mjs), `npx tsc --noEmit`, `npm run build`, `npm test` (357 passed), `npm run test:e2e` (24 passed, three runs in a row). Mutation check: raising `MAX_DPR` from 1.5 to 3 failed 2 tests in `quality.test.ts`; restored.
 
 Two things found along the way: (1) a typo-level shader error made the page silently fall back to the gradient while the e2e suite stayed green, so the browser check asserts `data-state="running"`; (2) the shader on the home page starved parallel Playwright workers on software WebGL, so `playwright.config.ts` now uses `workers: 1`.
+
+## Same check on the deployed Vercel preview
+
+Run against https://my-capstone-project-git-feat-shader-hero-ennyznys-projects.vercel.app (PR #12, CI green): [../shader-preview/results.json](../shader-preview/results.json) and screenshots in [../shader-preview/](../shader-preview).
+
+| | Chromium desktop | Chromium iPhone | WebKit desktop | WebKit iPhone |
+|---|---|---|---|---|
+| State | running | running | running | running |
+| White text on brightest pixel (needs 4.5) | 5.02 | 6.89 | 4.98 | 7.76 |
+| Hidden tab / reduced motion frames | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| No WebGL: fallback, headline visible | yes | yes | yes | yes |
+| Console errors | 0 | 0 | 0 | 0 |
+
+The contrast measurement uses the left 70% of the hero (where the text is). The first run on the preview read white (ratio 1.0) because Vercel's preview toolbar icon sits on the right edge; it is not part of the site and is absent in production.
