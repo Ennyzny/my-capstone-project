@@ -1,0 +1,150 @@
+{
+  "chrome-desktop": {
+    "steps": {
+      "home: shader hero running + headline": {
+        "ok": true,
+        "detail": ""
+      },
+      "contact: empty submit shows errors and focuses Name": {
+        "ok": true,
+        "detail": ""
+      },
+      "contact: valid submit shows status": {
+        "ok": true,
+        "detail": "Your message passed validation, but sending is not set up yet, so it was not delivered."
+      },
+      "chat: real model streams a reply": {
+        "ok": true,
+        "detail": "tence. Assistant: We can make a variety of eco‑friendly items from reed, like baskets, bags, coasters, kitchen utensils, and décor pieces."
+      },
+      "viewer: page loads, 3D scene or static poster": {
+        "ok": true,
+        "detail": "data-mode=3d"
+      },
+      "/products renders": {
+        "ok": true,
+        "detail": ""
+      },
+      "/about renders": {
+        "ok": true,
+        "detail": ""
+      },
+      "/health renders": {
+        "ok": true,
+        "detail": ""
+      }
+    },
+    "pageErrors": []
+  },
+  "safari-desktop-webkit": {
+    "steps": {
+      "home: shader hero running + headline": {
+        "ok": true,
+        "detail": ""
+      },
+      "contact: empty submit shows errors and focuses Name": {
+        "ok": true,
+        "detail": ""
+      },
+      "contact: valid submit shows status": {
+        "ok": true,
+        "detail": "Your message passed validation, but sending is not set up yet, so it was not delivered."
+      },
+      "chat: real model streams a reply": {
+        "ok": true,
+        "detail": " sentence. Assistant: We make eco‑friendly tableware, bags, baskets, floor mats, and home décor items—all from sustainably harvested reed."
+      },
+      "viewer: page loads, 3D scene or static poster": {
+        "ok": true,
+        "detail": "data-mode=3d"
+      },
+      "/products renders": {
+        "ok": true,
+        "detail": ""
+      },
+      "/about renders": {
+        "ok": true,
+        "detail": ""
+      },
+      "/health renders": {
+        "ok": true,
+        "detail": ""
+      }
+    },
+    "pageErrors": []
+  },
+  "chrome-android-emulated": {
+    "steps": {
+      "home: shader hero running + headline": {
+        "ok": true,
+        "detail": ""
+      },
+      "contact: empty submit shows errors and focuses Name": {
+        "ok": true,
+        "detail": ""
+      },
+      "contact: valid submit shows status": {
+        "ok": true,
+        "detail": "Your message passed validation, but sending is not set up yet, so it was not delivered."
+      },
+      "chat: real model streams a reply": {
+        "ok": true,
+        "detail": "ed? One sentence. Assistant: We make everyday items from reed—think reusable shopping bags, home décor, kitchen utensils, and small gifts."
+      },
+      "viewer: page loads, 3D scene or static poster": {
+        "ok": true,
+        "detail": "data-mode=3d"
+      },
+      "/products renders": {
+        "ok": true,
+        "detail": ""
+      },
+      "/about renders": {
+        "ok": true,
+        "detail": ""
+      },
+      "/health renders": {
+        "ok": true,
+        "detail": ""
+      }
+    },
+    "pageErrors": []
+  },
+  "mobile-safari-webkit-iphone14": {
+    "steps": {
+      "home: shader hero running + headline": {
+        "ok": true,
+        "detail": ""
+      },
+      "contact: empty submit shows errors and focuses Name": {
+        "ok": true,
+        "detail": ""
+      },
+      "contact: valid submit shows status": {
+        "ok": true,
+        "detail": "Your message passed validation, but sending is not set up yet, so it was not delivered."
+      },
+      "chat: real model streams a reply": {
+        "ok": true,
+        "detail": "e a range of eco‑friendly products from reed, like reusable grocery bags, reusable water bottles, eco‑buckets, and various kitchen utensils."
+      },
+      "viewer: page loads, 3D scene or static poster": {
+        "ok": true,
+        "detail": "data-mode=3d"
+      },
+      "/products renders": {
+        "ok": true,
+        "detail": ""
+      },
+      "/about renders": {
+        "ok": true,
+        "detail": ""
+      },
+      "/health renders": {
+        "ok": true,
+        "detail": ""
+      }
+    },
+    "pageErrors": []
+  }
+}

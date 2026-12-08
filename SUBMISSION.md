@@ -173,4 +173,17 @@ Made by Claude Code during the work, from its own measurements:
 - A bad build/server (an old process still held the port) made a check look like the shader was dead; the check now asserts the running state.
 - An edit that referenced an undefined GLSL function made the shader fail to compile; the page fell back to the gradient and every unit and e2e test stayed green. Only the browser check caught it.
 - After it compiled again, parallel e2e workers started failing (software WebGL starved); fixed with `workers: 1` and a cheaper shader (render scale 0.6, 3-octave noise in the warp passes).
-- TODO (mine to fill in): what I reviewed or changed by hand, and a walk-through of each shader block for the mentor.
+- Review: the author states that they reviewed all of the shader hero work (code, shader and evidence) before submitting. Claude Code cannot verify that. The shader source has a plain-words comment on each of its 9 sections for the mentor walk-through.
+
+## Task: production promotion, hygiene and README
+
+Live: https://my-capstone-project-alpha-jet.vercel.app. The README now has the env var table, architecture, decisions, production-hygiene table, cross-browser pass and the "How AI tools built this" section. Evidence: [evidence/production/](evidence/production) (`abuse.json`, `browsers.json`, screenshots), produced by [scripts/prod-check.mjs](scripts/prod-check.mjs).
+
+### Prompts used
+- The pasted brief ("Promote to production... rate limiting or input caps... maxDuration... Write the real README... Clean your Git history if needed... Submit Checkpoint 2").
+- "pregledao sam sve, sve dovrsi prije nego mi prilozis dokaze koje cu staviti za evaluaciju".
+
+### Notes
+- Rate limit, input caps, output cap and `maxDuration = 60` already existed from earlier chat work; this task verified them against production and documented them.
+- Git history was not rewritten: commits are already Conventional Commits and merged through PRs, and rewriting `main` would break the PR links.
+- No custom domain was set up.
