@@ -1,0 +1,170 @@
+[
+  {
+    "path": "/",
+    "scheme": "light",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/products",
+    "scheme": "light",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/about",
+    "scheme": "light",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/contact",
+    "scheme": "light",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/chat",
+    "scheme": "light",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/viewer",
+    "scheme": "light",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/health",
+    "scheme": "light",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/",
+    "scheme": "light",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/products",
+    "scheme": "light",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/about",
+    "scheme": "light",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/contact",
+    "scheme": "light",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/chat",
+    "scheme": "light",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/viewer",
+    "scheme": "light",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/health",
+    "scheme": "light",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/",
+    "scheme": "dark",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/products",
+    "scheme": "dark",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/about",
+    "scheme": "dark",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/contact",
+    "scheme": "dark",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/chat",
+    "scheme": "dark",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/viewer",
+    "scheme": "dark",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/health",
+    "scheme": "dark",
+    "size": "375",
+    "violations": []
+  },
+  {
+    "path": "/",
+    "scheme": "dark",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/products",
+    "scheme": "dark",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/about",
+    "scheme": "dark",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/contact",
+    "scheme": "dark",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/chat",
+    "scheme": "dark",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/viewer",
+    "scheme": "dark",
+    "size": "1280",
+    "violations": []
+  },
+  {
+    "path": "/health",
+    "scheme": "dark",
+    "size": "1280",
+    "violations": []
+  }
+]

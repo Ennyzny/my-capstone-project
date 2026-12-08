@@ -19,7 +19,7 @@ Pages audited: `/`, `/products`, `/about`, `/contact`, `/chat`, `/viewer` (and `
 
 **Honest scope notes (read these):**
 
-1. **Before and after are both measured on deployed sites**: before = production (`main`), after = the Vercel preview of this branch (`fix/a11y-perf-audit`), same Lighthouse mobile preset. I also measured the old and the new code on a local production build (raw reports not committed, they are 18 MB of JSON) as a cross-check; the numbers agree. **The preview scores SEO 60 on every page only because Vercel previews send `X-Robots-Tag: noindex`** (Lighthouse audit `is-crawlable`); production does not send that header, and SEO was 100 before, so SEO is left out of the comparison below.
+1. **Before and after are both measured on deployed sites**: before = production (`main`), after = the Vercel preview of this branch (`fix/a11y-perf-audit`), same Lighthouse mobile preset. I also measured the old and the new code on a local production build (raw reports not committed, they are 18 MB of JSON) as a cross-check; the numbers agree. **The preview scores SEO 60 on every page only because Vercel previews send `X-Robots-Tag: noindex`** (Lighthouse audit `is-crawlable`); production does not send that header, and SEO was 100 before, so SEO is left out of the preview comparison below. After the merge I re-ran everything on production: **SEO is 100 on all six pages again**, which confirms the explanation, together with Accessibility 100 on all six, Performance 97 to 100, and axe 0 violations (`docs/audit/after-prod/axe.json`).
 2. **WAVE was run through its public web tool**, before (production) and after (preview): 0 errors and 0 contrast errors both times, AIM score 10/10. The extension itself cannot be driven from this environment, so axe-core (the same family of WCAG rules, 0 violations after) is also used and now runs in CI.
 3. Lighthouse numbers move by a few points between identical runs. `/viewer` performance was 97, 100, 93 on three runs of nearly the same code (TBT 200, 70, 310 ms), so treat differences under about 5 points as noise.
 
@@ -36,16 +36,16 @@ Pages audited: `/`, `/products`, `/about`, `/contact`, `/chat`, `/viewer` (and `
 
 ## Before and after scores
 
-Lighthouse mobile. Performance / Accessibility / Best practices (SEO omitted, see note 1).
+Lighthouse mobile. Performance / Accessibility / Best practices (SEO omitted from the preview columns, see note 1; on production after the merge it is 100 on every page).
 
-| Page | Before (production) | After (preview) | Local build, old code | Local build, fixed |
-|---|---|---|---|---|
-| `/` | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 |
-| `/products` | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 |
-| `/about` | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 |
-| `/contact` | 100 / **96** / 100 | 100 / **100** / 100 | 100 / **96** / 100 | 100 / **100** / 100 |
-| `/chat` | 97 / 100 / 100 | 97 / 100 / 100 | 90 / 100 / 100 | 90 / 100 / 100 |
-| `/viewer` | 100 / 100 / 100 | 100 / 100 / 100 | 97 / 100 / 100 | 93 / 100 / 100 (noise, see note 3) |
+| Page | Before (production) | After (preview) | **After (production, merged)** | Local build, old code | Local build, fixed |
+|---|---|---|---|---|---|
+| `/` | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 |
+| `/products` | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 |
+| `/about` | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 |
+| `/contact` | 100 / **96** / 100 | 100 / **100** / 100 | 100 / **100** / 100 | 100 / **96** / 100 | 100 / **100** / 100 |
+| `/chat` | 97 / 100 / 100 | 97 / 100 / 100 | 97 / 100 / 100 | 90 / 100 / 100 | 90 / 100 / 100 |
+| `/viewer` | 100 / 100 / 100 | 100 / 100 / 100 | 100 / 100 / 100 | 97 / 100 / 100 | 93 / 100 / 100 (noise, see note 3) |
 
 Core metrics, deployed before to deployed after (Lighthouse mobile, simulated throttling):
 
@@ -61,6 +61,10 @@ Core metrics, deployed before to deployed after (Lighthouse mobile, simulated th
 The performance deltas are within run-to-run noise (about 0.2 s on FCP/LCP, 30 ms on TBT): the change was about accessibility and is not meant to move performance, and the point of these numbers is that **it did not make anything slower**. The measurable gain is `/contact` Accessibility 96 to 100.
 
 ### Lighthouse screenshots (mobile)
+
+Final check on **production after the merge** (all four categories, SEO 100): [`/contact`](docs/audit/screenshots/after-prod/contact.png), [`/chat`](docs/audit/screenshots/after-prod/chat.png), [`/`](docs/audit/screenshots/after-prod/home.png), [`/products`](docs/audit/screenshots/after-prod/products.png), [`/about`](docs/audit/screenshots/after-prod/about.png), [`/viewer`](docs/audit/screenshots/after-prod/viewer.png).
+
+![Lighthouse mobile, production after merge, /contact](docs/audit/screenshots/after-prod/contact.png)
 
 **`/contact`: the fix (Accessibility 96 → 100)**
 
