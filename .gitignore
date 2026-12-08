@@ -16,3 +16,8 @@ next-env.d.ts
 # Playwright
 playwright-report/
 test-results/
+
+# Raw Lighthouse output (regenerate with scripts/audit/lighthouse.sh); the HTML reports and screenshots that AUDIT.md links are committed
+docs/audit/**/*.report.json
+docs/audit/*-local/
+docs/audit/after-prod/*.report.html
