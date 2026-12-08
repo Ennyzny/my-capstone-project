@@ -158,7 +158,7 @@ Claude Code chose the design (a reed vase viewer tied to the shop, custom access
 
 ## Task: shader hero
 
-The home page is now a fullscreen fragment-shader hero. Description, the one-line perf/reduced-motion fallback and file map: README section "Shader hero". Evidence (results table, screenshots, what is not proven): [evidence/shader/README.md](evidence/shader/README.md). Shader source with comments: [src/lib/shader/hero-shader.ts](src/lib/shader/hero-shader.ts). Live URL: https://my-capstone-project-alpha-jet.vercel.app/ (after merge).
+The home page is now a fullscreen fragment-shader hero. Description, the one-line perf/reduced-motion fallback and file map: README section "Shader hero". Evidence (results table, screenshots, what is not proven): [evidence/shader/README.md](evidence/shader/README.md). Shader source with comments: [src/lib/shader/hero-shader.ts](src/lib/shader/hero-shader.ts). Live URL: https://my-capstone-project-alpha-jet.vercel.app/ (merged in PR #12; production check in evidence/shader/README.md).
 
 ### Prompts used
 - The pasted brief ("Write a fragment shader and ship it as a fullscreen hero... uniforms... readable text... devicePixelRatio capped, pauses when hidden, prefers-reduced-motion falls back...").
