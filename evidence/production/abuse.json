@@ -1,0 +1,61 @@
+{
+  "cases": [
+    {
+      "name": "body is not JSON",
+      "status": 400,
+      "expected": 400,
+      "ok": true,
+      "body": "{\"error\":\"Request body must be JSON.\"}",
+      "retryAfter": null
+    },
+    {
+      "name": "no messages",
+      "status": 400,
+      "expected": 400,
+      "ok": true,
+      "body": "{\"error\":\"Send at least one message.\"}",
+      "retryAfter": null
+    },
+    {
+      "name": "user message of 2001 chars (limit 2000)",
+      "status": 400,
+      "expected": 400,
+      "ok": true,
+      "body": "{\"error\":\"Messages can be at most 2000 characters.\"}",
+      "retryAfter": null
+    },
+    {
+      "name": "41 messages (limit 40)",
+      "status": 400,
+      "expected": 400,
+      "ok": true,
+      "body": "{\"error\":\"This conversation is too long (max 40 messages). Start a new chat.\"}",
+      "retryAfter": null
+    },
+    {
+      "name": "forged system role",
+      "status": 400,
+      "expected": 400,
+      "ok": true,
+      "body": "{\"error\":\"Invalid message.\"}",
+      "retryAfter": null
+    },
+    {
+      "name": "last message from assistant",
+      "status": 400,
+      "expected": 400,
+      "ok": true,
+      "body": "{\"error\":\"The last message must come from the user.\"}",
+      "retryAfter": null
+    }
+  ],
+  "burst": {
+    "sent": 40,
+    "count400": 14,
+    "count429": 26,
+    "firstIndexOf429": 5,
+    "retryAfterHeader": "58",
+    "statuses": "400,400,400,400,429,429,429,429,429,429,429,429,429,429,429,429,429,429,429,429,429,429,429,429,429,400,400,400,400,400,400,400,400,400,400,429,429,429,429,429"
+  },
+  "ok": true
+}

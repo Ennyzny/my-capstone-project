@@ -1,22 +1,147 @@
 # EkoTrstika
 
-Website for a friend's business, built as my capstone project.
+A small-business storefront for a shop that sells eco-friendly products made from reed (*trstika*), built as a capstone project. A visitor lands on a shader-driven home page, talks to an AI shopping assistant that qualifies their order and scores the lead, looks at a product in 3D, and can send a message through a validated contact form.
 
-## Status
-🚧 Work in progress — capstone project
+**Live (production):** https://my-capstone-project-alpha-jet.vercel.app
+**Repo:** https://github.com/Ennyzny/my-capstone-project
 
-## Stack
-- [Next.js](https://nextjs.org/)
-- TypeScript
-- Tailwind CSS
-- npm
+## What works, and what is a stub
 
-## Getting Started
+| Route | What it is | Status |
+|---|---|---|
+| `/` | Fullscreen fragment-shader hero | Working |
+| `/chat` | Streaming AI assistant with a `scoreLead` tool (Groq, Vercel AI SDK) | Working |
+| `/viewer` | 3D product viewer and mini configurator (React Three Fiber) | Working |
+| `/contact` | Contact form, server-side validation, accessible | Validation works. **Delivery is a stub:** the message is validated and discarded, and the UI says so. |
+| `/health` | Fetches live data on the server, streamed with Suspense | Working |
+| `/products`, `/about` | Placeholder pages | **Placeholders** (no real catalogue yet) |
+
+## Screenshots
+
+| Home (shader hero) | Chat, streamed reply | Lead-score tool card |
+|---|---|---|
+| ![Home](evidence/shader/chromium-desktop-01-hero.png) | ![Chat](evidence/chat/02-streamed-reply-desktop.png) | ![Tool card](evidence/tools/03-output-available.png) |
+
+| 3D viewer, restyled part | Home on a phone (mobile Safari, WebKit) | Contact form |
+|---|---|---|
+| ![Viewer](evidence/viewer/configured.png) | ![Phone](evidence/shader/webkit-iphone-mobile-safari-01-hero.png) | ![Contact](docs/screenshots/contact-1280.png) |
+
+## Run it from a fresh clone
+
+Needs Node 24 (what CI uses) and npm.
+
 ```bash
+git clone https://github.com/Ennyzny/my-capstone-project.git
+cd my-capstone-project
 npm install
-npm run dev
+cp .env.example .env.local      # then put your Groq key in GROQ_API_KEY (free at console.groq.com)
+npm run dev                     # http://localhost:3000
 ```
-Then open [http://localhost:3000](http://localhost:3000).
+
+Without `GROQ_API_KEY` everything except `/chat` works; the chat route answers `503 The chat is not configured.` rather than crashing.
+
+Verify it (the same gate CI runs, in this order; `build` must come before `tsc` on a fresh checkout because Next generates the `LayoutProps` type during the build):
+
+```bash
+npm run lint && npm run build && npx tsc --noEmit && npm test
+npx playwright install chromium && npm run test:e2e   # end-to-end, uses a fake model, no key needed
+```
+
+On Windows run `npm test` from PowerShell; from Git Bash Vitest fails with "failed to find the current suite".
+
+## Environment variables
+
+All are server-only. Nothing secret is ever prefixed `NEXT_PUBLIC_` (that would bundle it into the browser). Set them locally in `.env.local` (git-ignored) and on Vercel under Project Settings > Environment Variables.
+
+| Variable | Required | Default | What it does |
+|---|---|---|---|
+| `GROQ_API_KEY` | For `/chat` | none | Groq API key. Read by the provider in the route handler; never sent to the browser. Missing: the route returns 503. |
+| `CHAT_MODEL` | No | `openai/gpt-oss-20b` | Overrides the model id in [config.ts](src/lib/chat/config.ts) without a code change. |
+| `CHAT_RATE_LIMIT_PER_MIN` | No | `10` | Requests per client IP per minute on `/api/chat`. |
+| `GROQ_BASE_URL` | No | Groq's endpoint | Only for tests and proxies (the e2e suite points it at a local fake model). |
+| `HEALTH_CHECK_URL` | No | a public JSON API | Endpoint the `/health` page fetches. Must be http(s); anything else is rejected. |
+
+## Architecture
+
+```
+src/
+  app/                      routes (App Router). page.tsx stays thin and server-side.
+    api/chat/route.ts       the only API route: rate limit -> validate -> streamText -> UI stream
+    chat/  viewer/  contact/  health/   client components + Server Actions + state.ts per route
+    ShaderHero.tsx          client component that hosts the WebGL canvas
+  lib/                      pure logic, no React or Next imports, unit-tested next to the code
+    chat/                   config, validation, rate-limit, errors, stream, tools, lead-score
+    contact/  viewer/  shader/  playground/
+e2e/                        Playwright specs + a fake Groq server
+scripts/                    measurement and evidence scripts (viewer perf, shader check, prod check)
+evidence/  docs/            screenshots, reports and audit output that the docs link to
+```
+
+Request path for the chat: browser (`useChat`) -> `POST /api/chat` -> limiter (per IP) -> `parseChatRequest` (trims, caps, drops everything but plain text parts) -> `streamText` with the `scoreLead` tool -> UI message stream back. The model never receives anything the validator did not produce, and provider error text never reaches the browser.
+
+## Decisions
+
+- **Pure logic in `src/lib/<feature>/`, thin routes.** Validation, scoring, rate limiting, viewer fitting and shader sizing are plain functions with boundary tests; the routes only wire them up.
+- **Validate on the server, in a pure function.** Client checks are only a convenience. `parseChatRequest` and the contact validator run before anything else.
+- **Groq free tier with `openai/gpt-oss-20b`.** Zero cost and fast first token. The cost of that choice: limits apply to the whole key, so the per-IP limit is deliberately well under Groq's own.
+- **Tools get their numbers from code.** The model only supplies what the visitor said to `scoreLead`; every score comes from a pure function with a Zod schema, so the model cannot invent a number.
+- **Raw WebGL for the hero, R3F for the viewer.** The hero is one fragment shader, so a 3D library would add ~290 KB for nothing; the viewer needs scene graph, picking and loaders, so R3F earns its place and is lazy-loaded.
+- **Best-effort in-memory rate limit** instead of Redis. See below.
+- **Delivery is a stub, and says so.** Never hide an unfinished feature behind a success message.
+
+## Production hygiene (the AI route)
+
+`/api/chat` is the only thing that costs money, so it is the only thing protected:
+
+| Protection | Value | Where |
+|---|---|---|
+| Rate limit | 10 requests / minute / IP (`CHAT_RATE_LIMIT_PER_MIN`), `429` + `Retry-After` | [rate-limit.ts](src/lib/chat/rate-limit.ts) |
+| Runs before anything expensive | limiter first, then body parse, then validation, then model | [route.ts](src/app/api/chat/route.ts) |
+| Input caps | 2000 chars per user message, 40 messages per request, non-JSON / forged roles / non-text parts rejected | [validation.ts](src/lib/chat/validation.ts) |
+| Output cap | `maxOutputTokens` 2048, tool loop bounded to 3 steps | [config.ts](src/lib/chat/config.ts) |
+| `maxDuration` | 60 s on the streaming handler | [route.ts](src/app/api/chat/route.ts) |
+| Cancels upstream | Stop or closing the tab aborts the model call | `abortSignal: req.signal` |
+| Key and errors | key only in the server env; provider errors are redacted before they reach the browser or the log | [errors.ts](src/lib/chat/errors.ts) |
+
+**Honest limits.** The limiter keeps its counters in memory, so on serverless every instance has its own and they reset when an instance is recycled. It stops a runaway script or a casual abuser; it is not a hard security boundary. The production run below shows exactly that (429s arrive, but not as one clean cutoff). A hard limit needs a shared store such as Redis or Upstash. The shop's Groq key also has its own provider-side limits.
+
+**Verified against production** ([evidence/production/abuse.json](evidence/production/abuse.json), from [scripts/prod-check.mjs](scripts/prod-check.mjs)):
+
+- Six malformed requests (non-JSON, empty `messages`, 2001-char message, 41 messages, forged `system` role, assistant-last) all returned `400`.
+- A burst of 40 requests that are rejected before the model: 14 got `400`, 26 got `429`, the first `429` at request 5, with `Retry-After: 58`. These requests never reach the model, so the test costs no credits.
+
+## Cross-browser pass (production)
+
+Run by [scripts/prod-check.mjs](scripts/prod-check.mjs) against the live URL, results in [evidence/production/browsers.json](evidence/production/browsers.json). Every row passed: home shader running with the headline, contact form (empty submit shows errors and focuses Name; valid submit shows the status message), a real chat reply from the live model, `/viewer` in 3D mode, and `/products`, `/about`, `/health` returning 200, with no page errors.
+
+| Target | How it was run |
+|---|---|
+| Chrome desktop | Playwright Chromium, 1280x800 |
+| Safari desktop | Playwright **WebKit** (not Apple's Safari app) |
+| Chrome on Android | Chromium with the Pixel 7 device profile |
+| Mobile Safari | Playwright **WebKit** with the iPhone 14 profile (not a physical iPhone) |
+
+Not covered: Firefox (not installed here) and any real device. Chromium runs use software WebGL, so no frame-rate claims are made from them.
+
+## How AI tools built this
+
+Claude Code (in VS Code) wrote almost all of the code; I set the tasks, supplied each brief, reviewed the results, ran the Vercel setup by hand and decided what to keep. Prompts are in Bosnian; the full per-task list is in [SUBMISSION.md](SUBMISSION.md). Specifics:
+
+- **Rules from a vague-vs-precise drill ([WORKFLOW.md](WORKFLOW.md)).** I built the contact form twice with fresh agents: the prompt "add a contact form to this site" produced 98 lines, no tests, and `console.log`ged names, emails and messages; the precise prompt (files, limits, a11y, examples, required verification) produced 471 lines and 29 tests. Those findings became the rules in [CLAUDE.md](CLAUDE.md) that every later session reads (verification gate, no `console.log` of input, validators in `src/lib`, etc.).
+- **Mistakes the AI made that checks caught.** A `sed` silently deleted Vitest's `plugins` line and all tests still passed (lint caught the unused import). A constant exported from a `"use server"` file crashed `next build` while 23 tests passed. A success message said "received" while the action discarded the message. In the shader work, an edit that referenced an undefined GLSL function made the hero silently fall back to the gradient while every unit and e2e test stayed green; only a browser check that asserts the shader state caught it. Another time the shader starved parallel Playwright workers on software WebGL.
+- **Where the AI was wrong about its own work.** It claimed the contact validator was shared by form and action (only the action calls it), and in this task its first production contact-form check failed because its script checked focus before the Server Action had returned, not because of a bug (it re-ran the real flow by hand to tell the two apart).
+- **What I verified myself vs. what the AI reported.** Mutation checks (break the code once, confirm a test fails), the Lighthouse and axe audit ([AUDIT.md](AUDIT.md)), and reading the generated diffs. I reviewed all of it before submitting.
+- **What AI is not good for here.** The assistant itself is a language model: in the production run it listed products the shop does not necessarily make (bottles, cutting boards, "knives") despite the system prompt saying not to invent products. The prompt reduces that, it does not remove it.
+
+Supporting write-ups: [NOTES.md](NOTES.md) (hand-built ARIA components vs. shadcn), [AUDIT.md](AUDIT.md) (Lighthouse, axe, keyboard), `evidence/*/REPORT.md` (chat, tools, resilience, testing).
+
+## Known limits
+
+- Contact delivery is not implemented. `/products` and `/about` are placeholders.
+- Rate limiting is best effort (see above).
+- A reloaded chat shows the assistant's text but not tool cards, by design (stored messages are sanitised to text).
+- No real-device or Firefox testing; "Safari" is Playwright's WebKit.
+- No custom domain; the app is served from the Vercel project URL.
 
 ## Chat tools
 
