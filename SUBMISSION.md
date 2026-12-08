@@ -155,3 +155,22 @@ Claude Code chose the design (a reed vase viewer tied to the shop, custom access
 - [x] FE-10 lens run once: +291.5 KB gzip JS only when the scene loads, 0 frames when idle, no third-party requests locally.
 - [x] Lint, `tsc`, build, 344 unit tests and 6 Playwright tests pass; CI green.
 - [ ] Touch and frame rate on a real phone: not confirmed.
+
+## Task: shader hero
+
+The home page is now a fullscreen fragment-shader hero. Description, the one-line perf/reduced-motion fallback and file map: README section "Shader hero". Evidence (results table, screenshots, what is not proven): [evidence/shader/README.md](evidence/shader/README.md). Shader source with comments: [src/lib/shader/hero-shader.ts](src/lib/shader/hero-shader.ts). Live URL: https://my-capstone-project-alpha-jet.vercel.app/ (after merge).
+
+### Prompts used
+- The pasted brief ("Write a fragment shader and ship it as a fullscreen hero... uniforms... readable text... devicePixelRatio capped, pauses when hidden, prefers-reduced-motion falls back...").
+- "stani nemoj to raditi nego ovo" (switch from the production-hygiene brief to this one) and "obavezno nakon sto uradis task mi prilozi dokaze za evaluaciju".
+
+### How AI assisted
+Claude Code designed the look (reed aurora + stalks, tied to the shop), wrote the shader, the WebGL host component, the pure helpers and tests, and the browser check script.
+
+### Manual improvements and corrections
+Made by Claude Code during the work, from its own measurements:
+- First render was nearly black (brightest pixel L 0.10); I raised the palette intensity and kept the luminance guard.
+- A bad build/server (an old process still held the port) made a check look like the shader was dead; the check now asserts the running state.
+- An edit that referenced an undefined GLSL function made the shader fail to compile; the page fell back to the gradient and every unit and e2e test stayed green. Only the browser check caught it.
+- After it compiled again, parallel e2e workers started failing (software WebGL starved); fixed with `workers: 1` and a cheaper shader (render scale 0.6, 3-octave noise in the warp passes).
+- TODO (mine to fill in): what I reviewed or changed by hand, and a walk-through of each shader block for the mentor.

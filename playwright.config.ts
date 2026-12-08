@@ -8,6 +8,9 @@ export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.spec.ts",
   fullyParallel: false,
+  // Software WebGL (SwiftShader) shares the CPU: the home hero shader and the
+  // /viewer scene starved each other when spec files ran in parallel workers.
+  workers: 1,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   reporter: isCI ? [["github"], ["html", { open: "never" }]] : "list",

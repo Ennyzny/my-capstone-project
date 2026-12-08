@@ -108,6 +108,22 @@ Known limits: one-finger drag on the stage rotates instead of scrolling the page
 - Screenshot / "copy my configuration" button, AR quick-look on phones, and a keyboard orbit mode.
 - Run the same measurements on a real mid-range phone with CPU throttling in CI.
 
+## Shader hero
+
+Route: [/](src/app/page.tsx) (the home page). Live: https://my-capstone-project-alpha-jet.vercel.app/ (production, after the PR is merged).
+
+A fullscreen fragment shader behind the home headline: slow reed-green aurora smoke, straw-gold where the flow is strongest, dark reed stalks swaying along the bottom, a warm glow and a gentle lean toward the cursor, then vignette and film grain. Raw WebGL1, no new dependency.
+
+- **Shader:** [src/lib/shader/hero-shader.ts](src/lib/shader/hero-shader.ts). Nine numbered sections, each commented in plain words: noise toolbox, coordinates, mouse lean, domain-warped flow field, aurora ribbon, palette, reeds, readability guard, vignette and grain.
+- **Uniforms:** `u_time` (own clock, paused while hidden), `u_resolution`, `u_mouse` (eased in JS, 0.3 s half-life).
+- **Mouse:** `p += d * 0.2 * exp(-dot(d, d) * 3.0)` bends the sampled point toward the cursor, strongest near it and fading with distance.
+- **Contrast is part of the design:** section 8 measures the pixel's WCAG relative luminance and scales it down above 0.15, so white text is always at least 4.5:1 whatever the flow does. Measured worst pixel: L 0.159, 5.0:1 ([evidence](evidence/shader/README.md)).
+- **Responsible shipping (one line):** the drawing buffer is `min(devicePixelRatio, 1.5) × 0.6` of the CSS size and at most 1 M pixels, the loop stops when the tab is hidden or the hero is off screen, and with `prefers-reduced-motion` (or no WebGL / a lost context) it draws one still frame, or shows the same palette as a CSS gradient, with no loop at all.
+- **Pure logic and tests:** [src/lib/shader/quality.ts](src/lib/shader/quality.ts) (DPR cap, pixel budget, run decision, frame-rate-independent easing) with boundary tests; [ShaderHero.test.tsx](src/app/ShaderHero.test.tsx) covers the no-WebGL fallback.
+- **Browser check:** [scripts/shader-check.mjs](scripts/shader-check.mjs) runs Chromium, desktop Safari (WebKit), and iPhone 14 emulation in Chromium and WebKit, and writes [evidence/shader/results.json](evidence/shader/results.json).
+
+Known limits: the two Safari rows are Playwright's WebKit build, not a real Safari or a real iPhone; the frame rates in the evidence come from software WebGL (SwiftShader), so they are a floor.
+
 ## Conventions
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat`, `fix`, `docs`, `chore`...). See [CLAUDE.md](CLAUDE.md) for details.
 
