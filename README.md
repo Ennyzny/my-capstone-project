@@ -110,7 +110,7 @@ Known limits: one-finger drag on the stage rotates instead of scrolling the page
 
 ## Shader hero
 
-Route: [/](src/app/page.tsx) (the home page). Live: https://my-capstone-project-alpha-jet.vercel.app/ (production, after the PR is merged).
+Route: [/](src/app/page.tsx) (the home page). Live: https://my-capstone-project-alpha-jet.vercel.app/ (production).
 
 A fullscreen fragment shader behind the home headline: slow reed-green aurora smoke, straw-gold where the flow is strongest, dark reed stalks swaying along the bottom, a warm glow and a gentle lean toward the cursor, then vignette and film grain. Raw WebGL1, no new dependency.
 
