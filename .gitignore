@@ -21,3 +21,6 @@ test-results/
 docs/audit/**/*.report.json
 docs/audit/*-local/
 docs/audit/after-prod/*.report.html
+
+# Vitest coverage output
+/coverage

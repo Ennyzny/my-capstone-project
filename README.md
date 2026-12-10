@@ -5,6 +5,8 @@ A small-business storefront for a shop that sells eco-friendly products made fro
 **Live (production):** https://my-capstone-project-alpha-jet.vercel.app
 **Repo:** https://github.com/Ennyzny/my-capstone-project
 
+**Capstone portfolio entry** (brief, AI integration, testing, audit, reflection): [CAPSTONE.md](CAPSTONE.md). **Deployment checklist, failure states and rollback:** [DEPLOYMENT.md](DEPLOYMENT.md).
+
 ## What works, and what is a stub
 
 | Route | What it is | Status |
@@ -44,6 +46,7 @@ Verify it (the same gate CI runs, in this order; `build` must come before `tsc` 
 
 ```bash
 npm run lint && npm run build && npx tsc --noEmit && npm test
+npm run test:coverage                                 # same tests plus a coverage table
 npx playwright install chromium && npm run test:e2e   # end-to-end, uses a fake model, no key needed
 ```
 
