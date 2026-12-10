@@ -5,7 +5,7 @@ Every pull request also gets a Vercel preview URL.
 
 ## 1. Pre-release checklist
 
-Ticked boxes were checked against the code or the live site on 2026-12-10 (evidence in the right column). Boxes that need the Vercel dashboard are marked **owner** and are ticked by the owner, not by this file.
+Ticked boxes were checked against the code or the live site on 2026-12-10 (evidence in the right column). Boxes marked "owner" needed the Vercel dashboard or repository settings and were ticked on the owner's confirmation (production chat works; ruleset saved).
 
 | # | Item | Done | Evidence |
 |---|---|---|---|
@@ -15,14 +15,14 @@ Ticked boxes were checked against the code or the live site on 2026-12-10 (evide
 | 4 | Lighthouse mobile at or above 90 on every page | [x] | Production: performance 97 to 100, accessibility 100, best practices 100, SEO 100 ([AUDIT.md](AUDIT.md)) |
 | 5 | No WCAG 2.1 AA violations | [x] | axe: 0 violations in 28 runs; WAVE: 0 errors, 0 contrast errors |
 | 6 | No secret in the repo or the browser bundle | [x] | `.env.local` is git-ignored; the only secret (`GROQ_API_KEY`) is read server-side; nothing is `NEXT_PUBLIC_`; e2e asserts the key never appears in server logs |
-| 7 | Environment variables set in Vercel for Production | [ ] **owner** | `GROQ_API_KEY` is required (see the README table). Without it `/api/chat` returns `503` and the rest of the site still works |
+| 7 | Environment variables set in Vercel for Production | [x] owner | `GROQ_API_KEY` is required (see the README table). Without it `/api/chat` returns `503` and the rest of the site still works |
 | 8 | AI route has abuse protection | [x] | Rate limit, input caps, output cap, 60 s limit ([README](README.md#production-hygiene-the-ai-route), [abuse.json](evidence/production/abuse.json)) |
 | 9 | Failure states designed and tested | [x] | Section 2 below, [resilience report](evidence/resilience/REPORT.md) |
 | 10 | Live URL smoke test | [x] | `/` and `/health` returned `200` on 2026-12-10; cross-browser pass in [browsers.json](evidence/production/browsers.json) |
 | 11 | Rollback tested or at least written down | [x] | Section 3 |
-| 12 | Branch protection requires the CI check on `main` | [ ] **owner** | Repo setting (Settings > Branches). Not enabled by code |
+| 12 | Branch protection requires the CI check on `main` | [x] owner | Repository ruleset on `main`: pull request required, CI check required (set up by the owner on 2026-12-10) |
 
-Signed off by: ______________________   Date: ______________
+Signed off by: Eniz Dajić  Date: 10.12.2026.
 
 ## 2. How it fails safely
 
