@@ -187,3 +187,26 @@ Live: https://my-capstone-project-alpha-jet.vercel.app. The README now has the e
 - Rate limit, input caps, output cap and `maxDuration = 60` already existed from earlier chat work; this task verified them against production and documented them.
 - Git history was not rewritten: commits are already Conventional Commits and merged through PRs, and rewriting `main` would break the PR links.
 - No custom domain was set up.
+
+## Capstone: finalise and ship
+
+Path taken: finalised the app built since Week 1 (no second deployment). The single portfolio entry is [CAPSTONE.md](CAPSTONE.md): project brief, live URL, repository, AI integration (prompt and why), testing evidence, performance and accessibility audit, deployment and operation, limits and improvements, reflection.
+
+Live: https://my-capstone-project-alpha-jet.vercel.app. Repo: https://github.com/Ennyzny/my-capstone-project.
+
+| Deliverable | Where |
+|---|---|
+| Project brief, reflection | [CAPSTONE.md](CAPSTONE.md) sections 1 and 8 |
+| README with setup, architecture, AI integration, limits | [README.md](README.md), [CAPSTONE.md](CAPSTONE.md) section 3 |
+| Testing evidence (370 unit tests, 65.4% line coverage, 18 of 22 components above 50%, e2e specs) | [evidence/testing/REPORT.md](evidence/testing/REPORT.md), [coverage.txt](evidence/testing/coverage.txt) |
+| Lighthouse, WAVE and axe, one concrete fix | [AUDIT.md](AUDIT.md) |
+| Deployment checklist, failure states, rollback, monitoring | [DEPLOYMENT.md](DEPLOYMENT.md) |
+
+### Prompts used
+- The pasted capstone brief ("Build & Deploy a Production-Ready AI-Enhanced Frontend Application").
+- "radi sta se trazi i ne izmisljaj toplu vodu, donosi odluke tako da sve sto se trazi bude zadovoljeno"
+- "rijesi sve sto trebas prije predaje, kada zavrsis reci mi sta je sve uradjeno i ako sta fali"
+
+### Notes
+- Claude Code added `CAPSTONE.md`, `DEPLOYMENT.md`, the coverage setup (`npm run test:coverage`) and unit tests for the header, footer, navigation, `/health`, placeholder page and poster. The author rewrote the reflection in their own words.
+- The two checklist items that need the Vercel dashboard (production `GROQ_API_KEY`, branch protection on `main`) are the owner's to tick, and the checklist sign-off line is for the author to fill in.

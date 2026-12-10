@@ -12,7 +12,11 @@ Everything below was run on Windows (PowerShell) against the code in this branch
 | End to end (Playwright) | `e2e/chat.spec.ts` | Home -> Chat -> order message -> tool card -> streamed answer -> follow-up -> reload keeps the conversation |
 | CI | `.github/workflows/ci.yml` | lint, build, tsc, unit tests and e2e on every push and PR |
 
-Totals: 25 unit test files, 307 tests, 1 e2e test. Queries use role and label (`getByRole`, `getByLabel`); the only attribute selector is `data-state`.
+Totals (updated 2026-12-10): 34 unit test files, 370 tests, plus three Playwright specs (chat, viewer, a11y). The first version of this report counted 25 files and 307 tests; later features added the rest.
+
+**Coverage** (`npm run test:coverage`, raw output in [coverage.txt](coverage.txt)): 65.4% lines, 64.4% statements, 71.4% branches, 58.9% functions across all of `src/`. 18 of the 22 component files have a unit test at 50% statements or more. The three WebGL files (`Viewer`, `Scene`, `ModelBoundary`) are covered by the end-to-end specs, not by unit tests, and `ShaderHero` is partial (25%).
+
+Queries use role and label (`getByRole`, `getByLabel`); the only attribute selector is `data-state`.
 
 ## The AI route is never called
 
